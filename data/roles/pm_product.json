@@ -1,0 +1,89 @@
+{
+  "role_id": "pm_product",
+  "display_name": "Product Manager / Product Owner",
+  "include_phrases": [
+    "product manager",
+    "product owner",
+    "product lead",
+    "group product manager",
+    "senior product manager",
+    "associate product manager",
+    "technical product manager",
+    "digital product manager",
+    "product management",
+    "product strategist",
+    "lead product manager",
+    "head of product",
+    "director of product",
+    "vp of product",
+    "vp product",
+    "vice president of product",
+    "chief product officer",
+    "product operations manager",
+    "product ops manager",
+    "продакт менеджер",
+    "продакт-менеджер",
+    "менеджер продукта",
+    "руководитель продукта",
+    "владелец продукта",
+    "менеджер з продукту",
+    "керівник продукту"
+  ],
+  "include_tokens": ["pm", "po", "apo", "gpm", "tpm", "cpo", "spm"],
+  "exclude_phrases": [
+    "project manager",
+    "program manager",
+    "product marketing",
+    "marketing manager",
+    "account manager",
+    "delivery manager",
+    "scrum master",
+    "construction",
+    "qa manager",
+    "test manager",
+    "recruiter",
+    "engineering manager"
+  ],
+  "stubs": [
+    "future opportunit",
+    "talent pool",
+    "general application",
+    "open application",
+    "spontaneous application",
+    "coming soon"
+  ],
+  "keywords_seed": [
+    "product manager",
+    "product owner",
+    "senior product manager",
+    "head of product"
+  ],
+  "search_queries": [
+    "\"product manager\"",
+    "\"product owner\"",
+    "\"senior product manager\"",
+    "\"technical product manager\"",
+    "\"head of product\"",
+    "\"group product manager\"",
+    "\"продакт менеджер\"",
+    "\"менеджер продукта\""
+  ],
+  "level_policy": {
+    "drop_junior": false,
+    "prefer": ["mid", "senior", "lead", "head"]
+  },
+  "skill_hints": [
+    "roadmap",
+    "discovery",
+    "user research",
+    "metrics",
+    "OKR",
+    "A/B testing",
+    "stakeholder management",
+    "PRD",
+    "backlog",
+    "prioritization",
+    "MVP",
+    "go-to-market"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "$comment": "Role pack for scout filters + search seeds. Active pack id lives in data/scout/settings.json (created locally).",
+  "required": ["role_id", "display_name", "include_phrases", "include_tokens"],
+  "optional": [
+    "exclude_phrases",
+    "stubs",
+    "title_keep",
+    "title_drop",
+    "geo_allow",
+    "geo_deny",
+    "keywords_seed",
+    "level_policy",
+    "skill_hints",
+    "search_queries"
+  ]
+}

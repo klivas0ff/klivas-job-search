@@ -58,6 +58,12 @@ PYTHONPATH=. python3 -m unittest discover -s tests             # продукт
 cd ats_search && python3 -I -c "import sys;sys.path.insert(0,'.');import unittest;r=unittest.TextTestRunner(verbosity=0).run(unittest.defaultTestLoader.discover('tests',top_level_dir='.'));sys.exit(not r.wasSuccessful())"   # ats_search
 ```
 
+## Смена роли (не QA)
+По умолчанию фильтры и запросы заточены под QA. Чтобы искать **Product / Project Manager**:
+- инструкция: [`docs/PM-ROLE-FORK-GUIDE.md`](docs/PM-ROLE-FORK-GUIDE.md) ← начать отсюда;
+- готовые словари ролей: `data/roles/pm.json` (Product+Project), `pm_product.json`, `pm_project.json`;
+- для Automation QA: `docs/AUTOMATION-QA-FORK-GUIDE.md`.
+
 ## Конфиденциальность
-В репозитории нет личных данных, баз, CV, токенов и сессий. Не добавляйте в Git `data/`, `out/`, `profile/profile.json`, `threads/`.
+В репозитории нет личных данных, баз, CV, токенов и сессий. Не добавляйте в Git runtime-`data/` (кроме `data/roles/*.json`), `out/`, `profile/profile.json`, `threads/`.
 Образец анкеты: `profile/profile.example.json`.

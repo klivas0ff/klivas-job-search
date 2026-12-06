@@ -1,0 +1,88 @@
+{
+  "role_id": "pm_project",
+  "display_name": "Project / Program / Delivery Manager",
+  "include_phrases": [
+    "project manager",
+    "program manager",
+    "project lead",
+    "senior project manager",
+    "technical project manager",
+    "it project manager",
+    "software project manager",
+    "implementation manager",
+    "implementation project manager",
+    "delivery manager",
+    "delivery lead",
+    "project management",
+    "program management",
+    "scrum master",
+    "agile project manager",
+    "проджект менеджер",
+    "проджект-менеджер",
+    "менеджер проекта",
+    "руководитель проекта",
+    "менеджер проекту",
+    "керівник проекту",
+    "керівник програми"
+  ],
+  "include_tokens": ["pm", "pjm", "pgm", "spm"],
+  "exclude_phrases": [
+    "product manager",
+    "product owner",
+    "product marketing",
+    "construction project manager",
+    "civil project",
+    "mechanical project",
+    "account manager",
+    "qa manager",
+    "test manager",
+    "recruiter",
+    "facility manager",
+    "property manager"
+  ],
+  "stubs": [
+    "future opportunit",
+    "talent pool",
+    "general application",
+    "open application",
+    "spontaneous application",
+    "coming soon"
+  ],
+  "keywords_seed": [
+    "project manager",
+    "program manager",
+    "senior project manager",
+    "delivery manager"
+  ],
+  "search_queries": [
+    "\"project manager\"",
+    "\"program manager\"",
+    "\"senior project manager\"",
+    "\"IT project manager\"",
+    "\"delivery manager\"",
+    "\"technical project manager\"",
+    "\"проджект менеджер\"",
+    "\"менеджер проекта\""
+  ],
+  "level_policy": {
+    "drop_junior": false,
+    "prefer": ["mid", "senior", "lead", "head"]
+  },
+  "skill_hints": [
+    "Jira",
+    "Confluence",
+    "Agile",
+    "Scrum",
+    "Kanban",
+    "Waterfall",
+    "risk management",
+    "RAID",
+    "budget",
+    "timeline",
+    "dependencies",
+    "RACI",
+    "stakeholder",
+    "PMP",
+    "PRINCE2"
+  ]
+}

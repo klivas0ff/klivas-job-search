@@ -22,6 +22,8 @@ from claude_scout.fetch.http import HttpClient
 ROOT = Path(__file__).resolve().parents[2]
 QA_SLUG = re.compile(r"(?:^|[-/_.,])(?:qa|aqa|tester|testerka|testing|testow\w*|test-engineer|test-analyst|test-lead|"
                      r"test-manager|quality-assurance|quality-engineer|testare|testleder|testautomatiker)(?:[-/_.,]|$)", re.I)
+from claude_scout.policy.role import ACTIVE as ROLE  # noqa: E402
+QA_SLUG = ROLE.slug_bits or QA_SLUG
 JOBBY = re.compile(r"job|offer|oferta|ofert|praca|vacan|stellen|emploi|posao|allas|lavoro|empleo|career|position|ad|post", re.I)
 
 

@@ -74,6 +74,9 @@ NOT_QA_TITLE = re.compile(
     r"pharma|gmp|biotech|medical device|automotive|aerospace|post market|cosmetic|kosmetyk|auditor|audit|"
     r"security tester|clinical|animal|nutrition|food|construction|building|civil engineering|"
     r"(?<![a-z])(?:python|backend|frontend|full[\s\-]?stack|java|golang) developer|research (?:software )?engineer|research scientist|benchmarking|optical|sensing|test engineer\s*[-–]\s*ground|red[\s\-]team|offensive|ai trainer|data annotat|(?<![a-z])raters?(?![a-z])|data labell?ing", I)
+from claude_scout.policy.role import ACTIVE as ROLE  # noqa: E402
+if not ROLE.is_qa:  # another role: the title family comes from roles/<id>.json
+    QA_TITLE, NOT_QA_TITLE = ROLE.title_keep, ROLE.title_drop
 # Drug-manufacturing QA that names no software product ("QA Validation Lead ... aseptic operators", 2026-12-01).
 PHARMA_BODY = re.compile(r"(?<![a-z])(?:aseptic|c?gmp|sterile (?:manufactur\w*|fill\w*)|clean ?room|batch records?|pharmaceutical)", I)
 SOFTWARE_PRODUCT = re.compile(r"software|(?<![a-z])(?:web|mobile|api|saas|apps?)(?![a-z])", I)
@@ -102,6 +105,8 @@ JUNIOR = re.compile(
     r"стаж[её]р|джуніор|джуниор|початков", I)
 MIDDLE = re.compile(r"(?<![a-z])(?:middle|mid)(?![a-z])(?!\s+east)|мідл|мидл", I)
 SENIOR_PLUS = re.compile(r"(?<![a-z])(?:senior|sr\.?|lead|principal|staff|head|director|manager)(?![a-z])", I)
+if not ROLE.is_qa and ROLE.senior_plus:  # for a manager role "manager" is the job, not a level
+    SENIOR_PLUS = ROLE.senior_plus
 ENTRY_IN_TEXT = re.compile(r"entry[- ]level|start (?:your|their) career|no (?:prior )?experience (?:is )?required|recent graduates?", I)
 
 # --- automation ---
@@ -227,9 +232,9 @@ def extract(title: str, location: str, text: str, structured: dict | None = None
 
     manual_title = bool(MANUAL.search(title))
     manual_text = bool(MANUAL.search(body))
-    if (m := AUTOMATION_TITLE.search(PRODUCT_AUTOMATION.sub(" ", title))) and not manual_title:
+    if ROLE.is_qa and (m := AUTOMATION_TITLE.search(PRODUCT_AUTOMATION.sub(" ", title))) and not manual_title:
         s.add("automation_title", title, m)
-    for m in AUTOMATION_REQUIRED.finditer(body):
+    for m in (AUTOMATION_REQUIRED.finditer(body) if ROLE.is_qa else ()):
         quote = sentence_at(body, m.start(), m.end())
         if not NICE.search(quote) and not AUTOMATION_ALTERNATIVE.search(quote):
             s.hits.append(Hit("automation_required", quote))
@@ -239,7 +244,9 @@ def extract(title: str, location: str, text: str, structured: dict | None = None
     sw_terms = {m.group(0).lower() for m in SOFTWARE_CONTEXT.finditer(f"{title}\n{body}")}
     generic = bool(re.search(r"quality assurance (?:manager|specialist|lead|engineer)|qa manager|quality engineer|"
                              r"quality assurance$|qa specialist|test manager", title, re.I))
-    if body.strip() and ((not QA_TITLE_SOFTWARE.search(title) and not sw_terms) or (generic and len(sw_terms) < 2)):
+    if not ROLE.is_qa:
+        pass  # "not software QA" is a QA-only rule
+    elif body.strip() and ((not QA_TITLE_SOFTWARE.search(title) and not sw_terms) or (generic and len(sw_terms) < 2)):
         s.hits.append(Hit("not_software_qa", title))
     elif len({m.group(0).lower() for m in PHARMA_BODY.finditer(body)}) >= 2 and not SOFTWARE_PRODUCT.search(f"{title}\n{body}"):
         s.hits.append(Hit("not_software_qa", title))

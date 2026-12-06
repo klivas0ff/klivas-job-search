@@ -10,6 +10,7 @@ import re
 
 from claude_scout.core.contracts import Decision, Document, Evidence
 from claude_scout.policy import geo
+from claude_scout.policy.role import ACTIVE as ROLE
 from claude_scout.policy.screen import automation
 from claude_scout.policy.signals import Signals, extract
 
@@ -142,11 +143,11 @@ def decide(doc: Document) -> Decision:
     if doc.kind == "job" and s.has("not_qa_title"):
         return _out("rejected", "not_qa", doc.title)
 
-    if s.has("junior"):
+    if s.has("junior") and ROLE.reject_junior:
         return _out("rejected", "level_junior", s.of("junior")[0].quote)
-    if s.has("entry_text") and not s.has("senior_plus"):
+    if s.has("entry_text") and not s.has("senior_plus") and ROLE.reject_junior:
         return _out("rejected", "level_junior", s.of("entry_text")[0].quote)
-    if s.has("middle"):
+    if s.has("middle") and ROLE.reject_middle:
         return _out("rejected", "level_middle", s.of("middle")[0].quote)
 
     if s.has("automation_title"):

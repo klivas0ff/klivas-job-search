@@ -1,0 +1,32 @@
+{
+ "role_id": "pm_project",
+ "is_qa": false,
+ "display_name": "Project / Program / Delivery manager",
+ "title_keep": "project manager|project lead|project director|program manager|programme manager|program director|portfolio manager|delivery manager|delivery lead|delivery director|head of delivery|implementation (?:project )?manager|engagement manager|scrum master|agile (?:coach|project manager|delivery)|release manager|(?<![a-z])tpm(?![a-z])|(?<![a-z])pmo(?![a-z])|technical project|it project|software project|transformation (?:manager|lead)|проджект[\\s\\-]?менеджер|менеджер (?:по )?проект\\w*|руководитель (?:проект|программ)\\w*|менеджер програм\\w*|менеджер проєкт\\w*|керівник проєкт\\w*|керівник проект\\w*|projektmanager|projektleiter|projektleitung|projektledare|chef de projet|responsable de projet|kierownik projektu|manager projektu|menedżer projektu|gerente de proyecto|jefe de proyecto|gerente de projeto",
+ "title_drop": "product marketing|product (?:analyst|designer|specialist|support|engineer|data)|marketing manager|brand manager|account manager|customer success|community manager|office manager|property manager|facilit(?:y|ies) manager|construction|civil|site manager|real estate|estate manager|qa manager|test manager|quality (?:assurance )?manager|engineering manager|software engineer|developer|recruit\\w*|talent acquisition|(?<![a-z])sales(?![a-z])|business development|hr manager|people (?:partner|manager)|logistics|supply chain|production manager|plant manager|store manager|restaurant|hotel|event manager|content manager|social media|clinical|pharma|mechanical|electrical|warehouse|fleet|maintenance|intern(?:ship)?(?![a-z])|trainee|product manager|product owner",
+ "slug_bits": "(?:^|[-/_.,])(?:project-manager|program-manager|programme-manager|delivery-manager|delivery-lead|scrum-master|technical-project-manager|it-project-manager|project-lead)(?:[-/_.,]|$)",
+ "queries": {
+  "djinni": [
+   "Project+Manager"
+  ],
+  "remotive_category": "project-management",
+  "jobicy": [
+   "project%20manager",
+   "program%20manager",
+   "scrum%20master"
+  ],
+  "jobtech": [
+   "projektledare",
+   "project manager"
+  ],
+  "cypruswork": "Project%20Manager",
+  "workday": [
+   "project manager",
+   "program manager",
+   "delivery manager"
+  ]
+ },
+ "senior_plus": "(?<![a-z])(?:senior|sr\\.?|lead|principal|staff|head|director|vp|vice president|group|chief|cpo|expert|executive)(?![a-z])|старш\\w*|ведущ\\w*|керівник|руководитель|директор",
+ "reject_junior": true,
+ "reject_middle": false
+}

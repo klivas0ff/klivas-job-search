@@ -1,0 +1,27 @@
+{
+ "role_id": "your_role",
+ "display_name": "Your role (copy this file to roles/<id>.json)",
+ "is_qa": false,
+ "title_keep": "words that must appear in the job title, regex, case-insensitive, alternatives with |",
+ "title_drop": "title words that mean the job is not yours (neighbouring roles)",
+ "slug_bits": "(?:^|[-/_.,])(?:your-role-in-urls|another-form)(?:[-/_.,]|$)",
+ "queries": {
+  "djinni": [
+   "Your+Role"
+  ],
+  "remotive_category": "remotive category name",
+  "jobicy": [
+   "your%20role"
+  ],
+  "jobtech": [
+   "your role"
+  ],
+  "cypruswork": "Your%20Role",
+  "workday": [
+   "your role"
+  ]
+ },
+ "senior_plus": "title words that mean senior level for your role, e.g. senior|lead|principal|head|director",
+ "reject_junior": true,
+ "reject_middle": true
+}

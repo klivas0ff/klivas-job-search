@@ -61,6 +61,7 @@ cd ats_search && python3 -I -c "import sys;sys.path.insert(0,'.');import unittes
 ## Смена роли (не QA)
 По умолчанию фильтры и запросы заточены под QA. Чтобы искать **Product / Project Manager**:
 - инструкция: [`docs/PM-ROLE-FORK-GUIDE.md`](docs/PM-ROLE-FORK-GUIDE.md) ← начать отсюда;
+- в `ats_search` роль переключается одной переменной: `SCOUT_ROLE=pm` (пакеты в `ats_search/roles/`, шаблон своей роли `_template.json`);
 - готовые словари ролей: `data/roles/pm.json` (Product+Project), `pm_product.json`, `pm_project.json`;
 - для Automation QA: `docs/AUTOMATION-QA-FORK-GUIDE.md`.
 

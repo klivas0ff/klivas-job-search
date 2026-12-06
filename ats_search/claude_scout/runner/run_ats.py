@@ -27,7 +27,11 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def qa_family(title: str) -> bool:
+    """Is this title in the role family being searched (QA by default, see policy/role.py)."""
     return bool(QA_TITLE.search(title or "")) and not NOT_QA_TITLE.search(title or "")
+
+
+role_family = qa_family
 
 
 THROTTLE_LIMIT = 8

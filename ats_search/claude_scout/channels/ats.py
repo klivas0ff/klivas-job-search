@@ -15,6 +15,7 @@ from xml.etree import ElementTree
 
 from claude_scout.policy import geo
 from claude_scout.fetch.http import HttpClient
+from claude_scout.policy.role import ACTIVE as ROLE
 from claude_scout.policy.signals import QA_TITLE
 
 _TAG = re.compile(r"<[^>]+>")
@@ -462,7 +463,7 @@ def workday(client: HttpClient, slug: str, detail_filter=None):
     base = f"https://{host_part}.myworkdayjobs.com"
     api = f"{base}/wday/cxs/{quote(tenant)}/{quote(site)}"
     found: dict[str, dict] = {}
-    for words in ("QA", "tester", "quality assurance"):
+    for words in ROLE.query("workday", ("QA", "tester", "quality assurance")):
         for offset in range(0, 100, 20):
             r = client.get(f"{api}/jobs", limit=BOARD_LIMIT, headers={"Content-Type": "application/json", "Accept": "application/json"},
                            data=json.dumps({"appliedFacets": {}, "limit": 20, "offset": offset, "searchText": words}).encode())

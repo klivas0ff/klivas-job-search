@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from claude_scout.channels.ats import html_to_text
+from claude_scout.policy.role import ACTIVE as ROLE
 from claude_scout.fetch.http import HttpClient
 
 BIG = 60_000_000
@@ -76,7 +77,7 @@ def _union(source: str, results: list, complete: bool) -> Feed:
 
 def djinni(client: HttpClient) -> Feed:
     results = []
-    for kw in ("QA", "QA+Manual", "QA+Automation"):
+    for kw in ROLE.query("djinni", ("QA", "QA+Manual", "QA+Automation")):
         for exp in ("", "1y", "2y", "3y", "5y"):
             items, err = _items(client, f"https://djinni.co/jobs/rss/?primary_keyword={kw}" + (f"&exp_level={exp}" if exp else ""))
             results.append(([Listing("djinni", i.findtext("link") or "", i.findtext("title") or "",
@@ -103,7 +104,7 @@ def _remote(source: str, url: str, title: str, company: str, region: str, body: 
 
 
 def remotive(client: HttpClient) -> Feed:
-    data, err = _json(client, "https://remotive.com/api/remote-jobs?category=qa")
+    data, err = _json(client, f"https://remotive.com/api/remote-jobs?category={ROLE.query('remotive_category', 'qa')}")
     out = [_remote("remotive", j.get("url"), j.get("title"), j.get("company_name"), j.get("candidate_required_location"),
                    j.get("description"), j.get("publication_date")) for j in (data or {}).get("jobs", [])]
     return _union("remotive", [(out, err)], True)
@@ -118,7 +119,7 @@ def remoteok(client: HttpClient) -> Feed:
 
 def jobicy(client: HttpClient) -> Feed:
     results = []
-    for tag in ("qa", "quality%20assurance", "tester", "testing"):
+    for tag in ROLE.query("jobicy", ("qa", "quality%20assurance", "tester", "testing")):
         data, err = _json(client, f"https://jobicy.com/api/v2/remote-jobs?count=100&tag={tag}")
         results.append(([_remote("jobicy", j.get("url"), j.get("jobTitle"), j.get("companyName"), j.get("jobGeo"),
                                  j.get("jobDescription"), j.get("pubDate")) for j in (data or {}).get("jobs", [])], err))
@@ -153,7 +154,7 @@ WORKPLACE_SV = {"Distansarbete": "remote", "Hybridarbete": "hybrid", "Arbete på
 def jobtech(client: HttpClient) -> Feed:
     """Sweden: the public employment service's open search API."""
     results, complete = [], True
-    for q in ("QA", "tester", "testare", "testledare"):
+    for q in ROLE.query("jobtech", ("QA", "tester", "testare", "testledare")):
         for offset in range(0, 1000, 100):
             data, err = _json(client, f"https://jobsearch.api.jobtechdev.se/search?q={q}&limit=100&offset={offset}")
             hits = (data or {}).get("hits", [])
@@ -224,7 +225,7 @@ def cypruswork(client: HttpClient, max_pages: int = 10) -> Feed:
     results, complete, seen = [], False, set()
     for page in range(1, max_pages + 1):
         path = "" if page == 1 else f"page/{page}/"
-        r = client.get(f"https://www.cypruswork.com/jobs/{path}?filter-title=QA", limit=BIG)
+        r = client.get(f"https://www.cypruswork.com/jobs/{path}?filter-title={ROLE.query('cypruswork', 'QA')}", limit=BIG)
         urls = [u for u in dict.fromkeys(re.findall(r'href="(https://www\.cypruswork\.com/job/\d+/[^"]+)"', r.body if r.ok else ""))
                 if u not in seen]
         if r.status == 404 or (r.ok and not urls):

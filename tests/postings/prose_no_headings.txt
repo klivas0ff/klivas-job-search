@@ -1,0 +1,4 @@
+QA Engineer (Mobile)
+Fintech startup · Remote (EU)
+
+We are a small team building a payments app used by 2 million people. We are looking for a QA engineer who will own the quality of our iOS and Android apps. You should have at least 4 years of experience testing mobile applications and be comfortable writing automated tests with Appium or Detox. Experience with API testing using Postman is required, and you should know your way around Jira and TestRail. Knowledge of SQL is important because you will verify data in our PostgreSQL database. Experience with Charles Proxy would be a plus, as would familiarity with GitHub Actions. You will work closely with developers and the product manager, plan regression cycles, and report bugs clearly. We offer a competitive salary, a laptop of your choice, private medical care and a yearly training budget.

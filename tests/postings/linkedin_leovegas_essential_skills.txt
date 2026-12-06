@@ -1,0 +1,57 @@
+Senior QA Engineer - Core NL
+LeoVegas Group · Warsaw, Mazowieckie, Poland (Hybrid)
+
+About The Role
+
+Are you an experienced QA Engineer looking to make an impact in a fast-paced, dynamic environment? Join our Core Experience NL Team at LeoVegas Group, where you will play a crucial role in enhancing our global customer onboarding process and developing responsible gaming features.
+
+In this position, you will directly contribute to strengthening the Netherlands sites and apps by working very closely with key stakeholders in order to define the most effective and clear testing scopes aligned with our business needs. We leverage data-driven insights and a robust CI/CD process, following the Agile (Scrum/Kanban) methodology to deliver high-quality solutions. You will collaborate alongside expert developers from four different expertises: Backend, Frontend, and Native apps, Regulatory reporting; along with dedicated Quality Assurance Engineers.
+
+You Will Be Responsible For
+
+
+Driving high-impact outcomes by leading complex, ambitious projects and resolving critical issues that directly influence business quality and performance
+Elevating engineering quality across the company through mentoring, sponsorship and delivering constructive technical feedback
+Shaping testing strategy and architecture by leading test design for complex problems, ensuring reliability, observability and alignment with business priorities
+Communicating risks, insights and technical considerations clearly to both technical and non technical stakeholders, contributing meaningfully to roadmaps and planning
+Uplifting QA practices across squads by promoting best practices, anticipating issues through strong processes and enabling others to improve testing for performance, scale and security
+
+
+Essential Skills
+
+OUR SUCCESSFUL CANDIDATE WILL HAVE THE FOLLOWING:
+
+
+Deep knowledge of testing theory, design techniques, methodologies, and the testing pyramid
+Hands-on web E2E test automation experience with Playwright (or similar tools) using TypeScript or JavaScript
+Hands-on native mobile E2E test automation experience with Appium and WebdriverIO (or similar tools) using TypeScript or JavaScript
+Proven ability to design and execute full-stack test plans and robust manual testing for web and native mobile applications
+Solid grounding in Agile (Scrum/Kanban) and DevOps methodologies within self-organizing teams
+
+
+Nice To Have
+
+
+ISTQB certification (Foundation Level or higher)
+Hands-on experience with test management tools like TestRail
+Practical experience maintaining and optimizing automated testing within CI/CD pipelines
+Familiarity with microservice architectures (Java/Kotlin, Kafka, MySQL, REST APIs, BigQuery)
+Experience building automated API tests and working with mock data or virtualization tools
+Prior experience in the iGaming industry
+Leadership experience in driving test strategies, setting best practices, and steering QA projects would be a strong advantage
+
+
+Who We Are
+
+At the core of LeoVegas Group is Team Leo. We're a team of over 2000 innovators working in a fast-paced and agile environment across 19 offices worldwide.
+
+Benefits
+
+
+Hybrid work policy
+4 weeks of Workation (T&C apply)
+Training budget
+Free gym in the building
+
+
+As our company working language is English, we'd like to see your CV in English, please.

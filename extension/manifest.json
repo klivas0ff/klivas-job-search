@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "KLIVAS — Match Score",
+  "version": "1.2.27",
+  "description": "Оценивает совпадение вакансии с твоим CV прямо на странице и сохраняет её в локальный Job Search toolkit.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Match score: оценить вакансию"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "detect.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

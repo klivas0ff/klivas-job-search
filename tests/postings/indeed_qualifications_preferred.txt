@@ -1,0 +1,22 @@
+Software Test Engineer
+Contoso Ltd · Warsaw, Masovian
+
+Job summary
+Contoso is hiring a Software Test Engineer to join the Payments platform team.
+
+Duties
+Execute manual and automated tests, document defects in Jira, take part in sprint ceremonies.
+
+Basic Qualifications:
+3+ years of experience in software QA
+Experience with Selenium WebDriver and Java
+Understanding of CI/CD (Jenkins)
+Experience with Git
+
+Preferred Qualifications:
+Experience with Docker
+Knowledge of Kubernetes
+AWS certification
+
+Pay: 12 000 – 16 000 PLN per month
+Benefits: health insurance, paid time off, flexible schedule

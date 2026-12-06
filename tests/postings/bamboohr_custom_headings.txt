@@ -1,0 +1,29 @@
+Senior Quality Assurance Analyst
+Acme Health · Kraków, Poland · Hybrid
+
+Here's the deal
+Acme Health is on a mission to make clinics paperless. Our QA guild keeps releases boring in the best way.
+
+Your day will look like
+- Designing test plans and test cases for new features
+- Running exploratory and regression testing on web and mobile
+- Writing API checks in Postman and maintaining the Cypress suite
+- Pairing with developers on bug triage
+
+What you'll need to succeed
+- 5+ years of software testing experience
+- Solid knowledge of test design techniques and the testing pyramid
+- Hands-on experience with Cypress or Playwright using JavaScript
+- Experience testing REST APIs
+- Comfortable with SQL queries
+- Fluent English (C1)
+
+Bonus points
+- ISTQB Foundation
+- Experience with k6 or JMeter performance testing
+- Healthcare domain knowledge
+
+Perks & stuff
+- Private healthcare, Multisport card
+- 26 days of paid vacation
+- MacBook Pro

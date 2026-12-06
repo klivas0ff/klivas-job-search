@@ -1,0 +1,20 @@
+{
+  "id": "fx-product-manager-reject",
+  "channel": "jobs",
+  "title": "Senior Product Manager",
+  "company": "FinApp",
+  "url": "https://www.linkedin.com/jobs/view/1000000004",
+  "raw_location": "Warsaw, Poland",
+  "availability_ui": "Open",
+  "description": "Senior Product Manager for payments. Work with engineering and QA teams to improve release quality. Not a hands-on testing role.",
+  "expected": {
+    "decision": "REJECT",
+    "role_family": "NON_QA",
+    "seniority": "SENIOR",
+    "automation_profile": "UNKNOWN",
+    "availability_status": "OPEN",
+    "workplace_type": "ONSITE",
+    "eligible_countries": ["PL"],
+    "reason_codes": ["ROLE_FAMILY_NON_QA"]
+  }
+}

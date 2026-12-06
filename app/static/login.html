@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="sand">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вход — KLIVAS</title>
+<link rel="stylesheet" href="/static/ds.css">
+<style>
+.wrap { max-width:var(--page-max); margin:0 auto; padding:0 var(--page-pad-x) 72px; width:100%; }
+.top { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:var(--header-h); padding:var(--page-pad-top) 0; margin-bottom:36px; }
+.auth-shell { max-width:420px; margin:0 auto; }
+.auth-card {
+  background:var(--auth-card-bg, var(--paper-solid));
+  border:1px solid var(--auth-card-border, var(--line));
+  border-radius:22px; padding:28px 26px;
+  box-shadow:var(--auth-card-shadow, 0 18px 40px color-mix(in srgb, #000 12%, transparent));
+}
+.auth-card h1 { margin:0 0 8px; font-size:var(--fs-title); letter-spacing:-.03em; }
+.auth-card .sub { margin:0 0 18px; color:var(--muted); font-size:var(--fs-body); }
+.banner {
+  background:var(--info-bg, color-mix(in srgb, var(--accent) 12%, var(--paper-solid)));
+  border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:16px; font-size:14px;
+}
+.err {
+  background:var(--danger-bg, color-mix(in srgb, #b42318 12%, var(--paper-solid)));
+  color:var(--danger, #b42318); border:1px solid color-mix(in srgb, #b42318 35%, var(--line));
+  border-radius:14px; padding:12px 14px; margin-bottom:16px; font-size:14px;
+}
+.btn-provider {
+  display:flex; align-items:center; justify-content:center; gap:10px; width:100%;
+  min-height:44px; border-radius:14px; border:1px solid var(--btn-provider-border, var(--line));
+  background:var(--btn-provider-bg, var(--paper-solid)); color:var(--btn-provider-fg, var(--ink));
+  font:inherit; font-weight:600; cursor:pointer; text-decoration:none; margin:0 0 10px;
+}
+.btn-provider:hover { border-color:color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.btn-provider:focus-visible { outline:none; box-shadow:var(--focus-ring); }
+.btn-provider[aria-busy="true"] { opacity:.6; pointer-events:none; }
+.legal { margin-top:16px; color:var(--muted); font-size:13px; line-height:1.45; }
+.legal a { color:var(--link, var(--accent)); }
+.foot { margin-top:28px; text-align:center; color:var(--muted); font-size:13px; }
+.foot a { color:var(--link, var(--accent)); }
+</style>
+</head>
+<body class="ds-page">
+<div class="wrap">
+  <div class="top">
+    <a class="brand-home" href="/" aria-label="KLIVAS">
+      <img class="brand-mark" src="/static/brand-mark.svg?v=6" width="36" height="36" alt="">
+      <span class="brand-word">LIVAS</span>
+    </a>
+    <div class="themes" id="themes" aria-label="Тема"></div>
+  </div>
+  <div class="auth-shell">
+    <div class="auth-card">
+      <h1>Войдите в KLIVAS</h1>
+      <p class="sub">Чтобы открыть вакансии и отклики</p>
+      <div id="banner" class="banner" hidden></div>
+      <div id="err" class="err" hidden></div>
+      <a class="btn-provider" id="google" href="#">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.2 6.1 29.4 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.5-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34.2 6.1 29.4 4 24 4 16.3 4 9.6 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.3 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l.1.1 6.2 5.2C39.2 36.3 44 31 44 24c0-1.3-.1-2.5-.4-3.5z"/></svg>
+        Продолжить с Google
+      </a>
+      <p class="legal">Продолжая, вы принимаете <a href="/terms">Условия</a> и <a href="/privacy">Политику конфиденциальности</a>. Мы получаем имя, email и фото профиля от Google.</p>
+    </div>
+    <p class="foot"><a href="/">← На главную</a> · <a href="#" id="cookies-link">Cookies</a> · <a href="/legal/regions">Регионы</a></p>
+  </div>
+</div>
+<script src="/static/themes.js"></script>
+<script src="/static/consent.js"></script>
+<script>
+(function () {
+  if (window.JobThemes) {
+    JobThemes.applyTheme("hub");
+    JobThemes.paintSwitcher(document.getElementById("themes"), "hub");
+  }
+  var params = new URLSearchParams(location.search);
+  var next = params.get("next") || "/";
+  var errMap = {
+    access_denied: "Вход через Google отменён. Можно попробовать снова.",
+    oauth_state: "Ссылка входа устарела. Нажмите «Продолжить с Google» ещё раз.",
+    not_allowlisted: "Этот Google-аккаунт пока не в списке доступа.",
+    google_unavailable: "Вход через Google сейчас недоступен на этом сервере.",
+    local_disabled: "Локальный вход выключен.",
+    identity_incomplete: "Google не подтвердил email. Выберите другой аккаунт.",
+    token_exchange_failed: "Не удалось завершить вход. Проверьте сеть и попробуйте снова.",
+    network: "Нет связи. Проверьте интернет и повторите."
+  };
+  var err = params.get("error");
+  if (err) {
+    var box = document.getElementById("err");
+    box.hidden = false;
+    box.textContent = errMap[err] || ("Не удалось войти (" + err + "). Повторите попытку.");
+  }
+  if (params.get("next")) {
+    var b = document.getElementById("banner");
+    b.hidden = false;
+    b.textContent = "Войдите, чтобы открыть этот раздел.";
+  }
+  fetch("/api/auth/me").then(function (r) { return r.json(); }).then(function (me) {
+    if (me.user) {
+      location.replace(next);
+      return;
+    }
+    var g = document.getElementById("google");
+    if (me.mode === "local") {
+      g.href = "/auth/local/start?next=" + encodeURIComponent(next);
+      g.lastChild.textContent = " Войти локально (dev)";
+    } else if (me.mode === "cloud") {
+      g.href = "/auth/google/start?next=" + encodeURIComponent(next);
+    } else {
+      g.href = "/";
+      g.textContent = "Auth выключен — на главную";
+    }
+    g.addEventListener("click", function () { g.setAttribute("aria-busy", "true"); });
+  }).catch(function () {
+    document.getElementById("err").hidden = false;
+    document.getElementById("err").textContent = errMap.network;
+  });
+  document.getElementById("cookies-link").addEventListener("click", function (e) {
+    e.preventDefault();
+    if (window.KlivasConsent) window.KlivasConsent.open();
+  });
+})();
+</script>
+</body>
+</html>

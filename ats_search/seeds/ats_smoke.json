@@ -1,0 +1,165 @@
+{
+ "note": "live boards used for the smoke test; counts change over time",
+ "boards": [
+  {
+   "platform": "ashby",
+   "slug": "a1%20garage%20door%20service",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "ashby",
+   "slug": "adjoe",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "bamboohr",
+   "slug": "daeoc",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "bamboohr",
+   "slug": "euna",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "breezy",
+   "slug": "cronoseuropa",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "breezy",
+   "slug": "matrix-technologies-inc",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "comeet",
+   "slug": "sunbit/37.001",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "comeet",
+   "slug": "almalasers/67.006",
+   "jobs_seen_at_export": 39
+  },
+  {
+   "platform": "greenhouse",
+   "slug": "allinc",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "greenhouse",
+   "slug": "amaehealth",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "jazzhr",
+   "slug": "alfreduniversity",
+   "jobs_seen_at_export": 39
+  },
+  {
+   "platform": "jazzhr",
+   "slug": "codekeeper",
+   "jobs_seen_at_export": 29
+  },
+  {
+   "platform": "lever",
+   "slug": "mendix",
+   "jobs_seen_at_export": 38
+  },
+  {
+   "platform": "lever",
+   "slug": "xtb",
+   "jobs_seen_at_export": 38
+  },
+  {
+   "platform": "manatal",
+   "slug": "lange-recruiting",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "manatal",
+   "slug": "rider-solution",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "personio",
+   "slug": "arverio",
+   "jobs_seen_at_export": 39
+  },
+  {
+   "platform": "personio",
+   "slug": "egruppe",
+   "jobs_seen_at_export": 39
+  },
+  {
+   "platform": "pinpoint",
+   "slug": "magic",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "pinpoint",
+   "slug": "stacywitbeck",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "recruitee",
+   "slug": "adj",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "recruitee",
+   "slug": "macecareers",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "smartrecruiters",
+   "slug": "indegenelimited",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "smartrecruiters",
+   "slug": "qsl",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "teamtailor",
+   "slug": "etraveligroup",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "teamtailor",
+   "slug": "eyesandmoreosterreichgmbh",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "workable",
+   "slug": "aperture-london",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "workable",
+   "slug": "client-accelerators",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "workday",
+   "slug": "allstate.wd5/allstate_careers",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "workday",
+   "slug": "aspendental.wd1/Careers_Aspen_Dental",
+   "jobs_seen_at_export": 40
+  },
+  {
+   "platform": "zoho",
+   "slug": "wishacloud.com",
+   "jobs_seen_at_export": 39
+  },
+  {
+   "platform": "zoho",
+   "slug": "helixworkforce.com",
+   "jobs_seen_at_export": 37
+  }
+ ]
+}

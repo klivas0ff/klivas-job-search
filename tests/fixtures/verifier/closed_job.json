@@ -1,0 +1,20 @@
+{
+  "id": "fx-closed-job",
+  "channel": "jobs",
+  "title": "Senior QA Engineer",
+  "company": "ClosedCo",
+  "url": "https://www.linkedin.com/jobs/view/1000000005",
+  "raw_location": "Poland (Remote)",
+  "availability_ui": "No longer accepting applications",
+  "description": "Senior QA Engineer remote Poland. Manual testing focus. Applications closed.",
+  "expected": {
+    "decision": "REJECT",
+    "role_family": "SOFTWARE_QA",
+    "seniority": "SENIOR",
+    "automation_profile": "MANUAL_PRIMARY",
+    "availability_status": "CLOSED",
+    "workplace_type": "REMOTE",
+    "eligible_countries": ["PL"],
+    "reason_codes": ["AVAILABILITY_CLOSED"]
+  }
+}

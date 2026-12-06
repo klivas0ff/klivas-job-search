@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="sand">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KLIVAS</title>
+<link rel="stylesheet" href="/static/ds.css">
+<style>
+* { box-sizing:border-box }
+.wrap { max-width:var(--page-max); margin:0 auto; padding:0 var(--page-pad-x) 72px; width:100%; }
+.top {
+  display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  min-height:var(--header-h); padding:var(--page-pad-top) 0; margin-bottom:36px;
+}
+.lead { color:var(--muted); font-size:var(--fs-body); margin:12px 0 0; max-width:34em; }
+.grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px; margin-top:28px; }
+@media (max-width:720px) { .grid { grid-template-columns:1fr; } }
+.card {
+  display:block; text-decoration:none; color:inherit;
+  background:var(--paper-solid); border:1px solid var(--line); border-radius:22px; padding:28px 26px 26px;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; min-height:210px;
+}
+.card:hover {
+  transform:translateY(-3px);
+  border-color:color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow:0 18px 40px color-mix(in srgb, #000 28%, transparent);
+}
+.card .kicker { font-size:var(--fs-meta); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 0 10px; }
+.card h2 { margin:0 0 10px; font-size:var(--fs-title); letter-spacing:-.03em; }
+.card p { margin:0; color:var(--muted); }
+.card .go { display:inline-flex; margin-top:22px; align-items:center; gap:8px; color:var(--accent); font-weight:600; }
+.foot { margin-top:36px; color:var(--muted); font-size:13px; }
+.foot code { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; }
+</style>
+</head>
+<body class="ds-page">
+<div class="wrap">
+  <div class="top">
+    <a class="brand-home" href="/" aria-label="KLIVAS">
+      <img class="brand-mark" src="/static/brand-mark.svg?v=6" width="36" height="36" alt="">
+      <span class="brand-word">LIVAS</span>
+    </a>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div id="auth-slot"></div>
+      <div class="themes" id="themes" aria-label="Тема"></div>
+    </div>
+  </div>
+  <h1 class="ds-display">Вакансии и отклики<br>в одном месте</h1>
+  <p class="lead">Выберите раздел. Данные на диске не трогаем — это только вход в рабочий интерфейс. Темы можно переключать и сравнить.</p>
+  <div class="ds-accent-row" aria-hidden="true">
+    <span class="ds-accent-chip a1"></span>
+    <span class="ds-accent-chip a2"></span>
+    <span class="ds-accent-chip a3"></span>
+    <span class="ds-accent-chip a4"></span>
+  </div>
+  <div class="grid">
+    <a class="card" href="/vacancies/">
+      <p class="kicker">Поиск</p>
+      <h2>Вакансии</h2>
+      <p>LinkedIn, посты, доски и ATS-дэшборды. Фильтры, отметки, автопоиск.</p>
+      <span class="go">Открыть →</span>
+    </a>
+    <a class="card" href="/app/">
+      <p class="kicker">Подготовка</p>
+      <h2>Отклики</h2>
+      <p>Базовое CV, треды, совпадение с вакансией, письма и выгрузки.</p>
+      <span class="go">Открыть →</span>
+    </a>
+  </div>
+  <p class="foot">Один порт: <code>http://127.0.0.1:8765</code> · Scout API на том же хосте · данные локально · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+</div>
+<script src="/static/themes.js"></script>
+<script src="/static/consent.js"></script>
+<script src="/static/auth-chrome.js"></script>
+<script>
+if (window.JobThemes) {
+  JobThemes.applyTheme("hub");
+  JobThemes.paintSwitcher(document.getElementById("themes"), "hub");
+}
+if (location.hash && location.hash.length > 1) location.replace("/app/" + location.hash);
+</script>
+</body>
+</html>

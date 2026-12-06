@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "KLIVAS — Match Score",
+  "version": "1.2.26",
+  "description": "Match score for job pages; saves into KLIVAS toolkit.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "klivas-match@klivas.local",
+      "strict_min_version": "128.0"
+    }
+  },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["http://127.0.0.1:8765/*", "http://localhost:8765/*", "https://*/*"],
+  "optional_host_permissions": ["http://*/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Match score"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*/*", "http://127.0.0.1/*", "http://localhost/*"],
+      "js": ["detect.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

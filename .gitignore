@@ -1,0 +1,27 @@
+# local data never goes to Git
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+.env
+.env.*
+!.env.example
+data/
+out/
+runs/
+state/
+threads/
+chats/
+inbox/
+backup/
+auth/data/
+profile/profile.json
+profile/candidate.json
+*.sqlite
+*.sqlite-*
+*.log
+*.pdf
+*.docx
+ats_search/state/
+ats_search/runs/
+ats_search/progress.json

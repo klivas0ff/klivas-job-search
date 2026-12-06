@@ -1,0 +1,20 @@
+{
+  "id": "fx-junior-qa-reject",
+  "channel": "jobs",
+  "title": "Junior QA Tester",
+  "company": "Startup Spzoo",
+  "url": "https://www.linkedin.com/jobs/view/1000000002",
+  "raw_location": "Kraków, Poland",
+  "availability_ui": "Actively recruiting",
+  "description": "Looking for a Junior QA / Graduate Tester. 0-1 years experience. Internship to full-time possible. Manual testing of web apps.",
+  "expected": {
+    "decision": "REJECT",
+    "role_family": "SOFTWARE_QA",
+    "seniority": "JUNIOR",
+    "automation_profile": "MANUAL_PRIMARY",
+    "availability_status": "OPEN",
+    "workplace_type": "ONSITE",
+    "eligible_countries": ["PL"],
+    "reason_codes": ["SENIORITY_JUNIOR"]
+  }
+}

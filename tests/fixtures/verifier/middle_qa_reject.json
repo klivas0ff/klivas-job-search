@@ -1,0 +1,20 @@
+{
+  "id": "fx-middle-qa-reject",
+  "channel": "jobs",
+  "title": "Middle QA Engineer",
+  "company": "SoftHouse",
+  "url": "https://www.linkedin.com/jobs/view/1000000003",
+  "raw_location": "Remote, Poland",
+  "availability_ui": "Open",
+  "description": "We need a Mid-level / Regular QA Engineer. Intermediate experience 2-4 years. Manual and some automation.",
+  "expected": {
+    "decision": "REJECT",
+    "role_family": "SOFTWARE_QA",
+    "seniority": "MIDDLE",
+    "automation_profile": "MIXED",
+    "availability_status": "OPEN",
+    "workplace_type": "REMOTE",
+    "eligible_countries": ["PL"],
+    "reason_codes": ["SENIORITY_MIDDLE"]
+  }
+}

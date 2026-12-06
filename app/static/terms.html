@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="sand">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Условия использования — KLIVAS</title>
+<link rel="stylesheet" href="/static/ds.css">
+<style>
+.wrap{max-width:860px;margin:0 auto;padding:0 var(--page-pad-x) 80px}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:var(--header-h);padding:var(--page-pad-top) 0;margin-bottom:28px}
+.paper{background:var(--paper-solid);border:1px solid var(--line);border-radius:22px;padding:28px 26px}
+.paper h1{margin:0 0 8px;font-size:var(--fs-title)}
+.paper h2{margin:28px 0 10px;font-size:18px}
+.paper p,.paper li{line-height:1.55;font-size:15px}
+.muted{color:var(--muted);font-size:13px}
+.paper a{color:var(--accent)}
+</style>
+</head>
+<body class="ds-page">
+<div class="wrap">
+  <div class="top">
+    <a class="brand-home" href="/" aria-label="KLIVAS"><img class="brand-mark" src="/static/brand-mark.svg?v=6" width="36" height="36" alt=""><span class="brand-word">LIVAS</span></a>
+    <div class="themes" id="themes"></div>
+  </div>
+  <article class="paper">
+    <h1>Условия использования</h1>
+    <p class="muted">Версия 2026-11-26 · Шаблон для продукта KLIVAS (не юридическая консультация)</p>
+    <h2>1. Сервис</h2>
+    <p>KLIVAS предоставляет инструменты поиска вакансий и подготовки откликов. Вы отвечаете за содержание CV, писем и действий на сторонних сайтах работодателей.</p>
+    <h2>2. Аккаунт</h2>
+    <p>В облачном режиме вход через Google. Вы обязаны использовать аккаунт, к которому у вас есть права. Мы можем ограничить доступ allowlist’ом на этапе раннего запуска.</p>
+    <h2>3. Допустимое использование</h2>
+    <ul>
+      <li>Не пытайтесь обойти аутентификацию, CSRF или чужие аккаунты.</li>
+      <li>Не загружайте вредоносный код и не используйте сервис для спама работодателей.</li>
+      <li>Соблюдайте ToS LinkedIn/Google и сайтов вакансий при сборе и откликах.</li>
+    </ul>
+    <h2>4. Данные и приватность</h2>
+    <p>Обработка данных описана в <a href="/privacy">Политике конфиденциальности</a>. Вы можете экспортировать и удалить данные в /account.</p>
+    <h2>5. Расширение браузера</h2>
+    <p>Расширение читает страницы вакансий на вашей стороне и связывается с KLIVAS через отдельный device grant. Вы можете отозвать устройства в аккаунте.</p>
+    <h2>6. Отказ от гарантий</h2>
+    <p>Сервис предоставляется «as is». Мы не гарантируем трудоустройство, точность ATS-скоринга или бесперебойность localhost/облака.</p>
+    <h2>7. Ответственность</h2>
+    <p>В пределах, допускаемых применимым правом, ответственность ограничивается прямыми убытками и суммой, уплаченной за сервис за последние 12 месяцев (для бесплатного MVP — ноль).</p>
+    <h2>8. Право</h2>
+    <p>Пока не указано иное в коммерческом договоре: для пользователей в EEA/UK приоритетны императивные нормы защиты потребителей и GDPR; споры — по месту потребителя, где это требует закон. Для B2B может быть выбран суд/право Польши (Warsaw) — уточните перед запуском.</p>
+    <h2>9. Контакт</h2>
+    <p>privacy@klivas.local / support@klivas.local (заглушки — замените перед продом).</p>
+  </article>
+</div>
+<script src="/static/themes.js"></script>
+<script src="/static/consent.js"></script>
+<script>if(window.JobThemes){JobThemes.applyTheme("hub");JobThemes.paintSwitcher(document.getElementById("themes"),"hub");}</script>
+</body>
+</html>

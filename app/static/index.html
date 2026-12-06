@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="sand" data-surface="otkliki">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Отклики</title>
+<link rel="stylesheet" href="/static/ds.css">
+<style>
+:root,[data-theme="graphite"]{
+  --bg:#0b0c0f;--panel:#14161c;--panel2:#1c1c1e;--line:#2c2c2e;--text:#f5f5f7;--muted:#a1a1a6;
+  --accent:#2997ff;--ok:#22c55e;--warn:#f59e0b;--bad:#ff453a;--radius:12px;--chip:#22242b;
+  --field:#1c1c1e;--field-text:#f5f5f7;--field-muted:#a1a1a6;--soft-ok:#e8f8ef;--soft-bad:#fdeceb;--soft-warn:#fff6e5;--on-soft:#1d1d1f;
+}
+[data-theme="porcelain"]{
+  --bg:#f5f5f7;--panel:#ffffff;--panel2:#ececf0;--line:#d2d2d7;--text:#1d1d1f;--muted:#6e6e73;
+  --accent:#0071e3;--ok:#22c55e;--warn:#f59e0b;--bad:#d70015;--radius:12px;--chip:#e8e8ed;
+  --field:#ffffff;--field-text:#1d1d1f;--field-muted:#6e6e73;--soft-ok:#e8f8ef;--soft-bad:#fdeceb;--soft-warn:#fff6e5;--on-soft:#1d1d1f;
+}
+[data-theme="sand"]{
+  --bg:#f7f1ea;--panel:#fffaf4;--panel2:#efe4d8;--line:#e5d6c6;--text:#2b2118;--muted:#7a6a5c;
+  --accent:#c45c26;--ok:#22c55e;--warn:#f59e0b;--bad:#b42318;--radius:12px;--chip:#efe4d8;
+  --field:#fffaf4;--field-text:#2b2118;--field-muted:#7a6a5c;--soft-ok:#e8f8ef;--soft-bad:#fdeceb;--soft-warn:#fff6e5;--on-soft:#2b2118;
+}
+[data-theme="moss"]{
+  --bg:#eef3ea;--panel:#ffffff;--panel2:#e4ecdf;--line:#d5e0cf;--text:#1f2a1c;--muted:#5f6d5a;
+  --accent:#3f6f4a;--ok:#22c55e;--warn:#f59e0b;--bad:#b42318;--radius:12px;--chip:#e4ecdf;
+  --field:#ffffff;--field-text:#1f2a1c;--field-muted:#5f6d5a;--soft-ok:#e8f8ef;--soft-bad:#fdeceb;--soft-warn:#fff6e5;--on-soft:#1f2a1c;
+}
+*{box-sizing:border-box}
+body{color:var(--text);font:15px/1.45 var(--font)}
+.shell{max-width:var(--page-max,1440px);margin:0 auto;padding:0 var(--page-pad-x,24px) 72px;width:100%}
+input[type=text]:focus,select:focus,textarea:focus,input[type=search]:focus{outline:none;border-color:var(--accent);box-shadow:var(--focus-ring)}
+.side .ds-search{margin-top:2px;background:var(--paper-solid,#fff)}
+.page-title-row{margin:0 0 28px;font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.04em;font-weight:700}
+.app{display:flex;min-height:calc(100vh - var(--header-h,64px) - 20px);gap:16px;background:transparent;border:0}
+.side{width:274px;flex:none;background:var(--paper-solid,#fff);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.sub{font-size:14px;color:var(--muted);margin:0}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--paper-solid,#fff);color:var(--text);border-radius:12px;padding:0 14px;min-height:40px;transition:.15s}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.primary:hover{filter:brightness(.95)}
+button.ghost{background:var(--paper-solid,#fff)}
+button.sm{padding:0 14px;min-height:40px;font-size:14px}
+button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%, var(--paper-solid,#fff))}
+button.yes{border-color:color-mix(in srgb,var(--ok) 45%, var(--line));background:var(--soft-ok);color:color-mix(in srgb,var(--ok) 70%, #000)}
+.threads{display:flex;flex-direction:column;gap:6px;overflow-y:auto;flex:1}
+.thread{padding:10px 12px;border-radius:12px;border:1px solid var(--line);cursor:pointer;background:var(--paper-solid,#fff);color:var(--text)}
+.thread:hover{border-color:var(--accent)}
+.thread.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%, var(--panel));color:var(--text)}
+.thread .co{font-weight:600;font-size:13px;color:var(--text)}.thread .ro{font-size:12px;color:var(--muted)}
+.thread .cov{font-size:11px;color:var(--muted);margin-top:4px}
+.thread{position:relative}
+.thread .del{position:absolute;top:7px;right:7px;opacity:0;border:0;background:transparent;color:var(--muted);
+  padding:3px 5px;border-radius:6px;cursor:pointer;font-size:13px;line-height:1;min-height:auto}
+.thread:hover .del,.thread .del:focus{opacity:1}
+.thread .del:hover{color:var(--bad);background:var(--soft-bad)}
+.thread.dragging{opacity:.45}
+.thread.drop-before{box-shadow:0 -2px 0 0 var(--accent)}
+.thread.drop-after{box-shadow:0 2px 0 0 var(--accent)}
+.apply-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.apply-grid .full{grid-column:1/-1}
+.main{flex:1;padding:8px 4px 22px;min-width:0;background:transparent}
+.empty{color:var(--muted);margin-top:60px;text-align:center}
+h2.sec{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:26px 0 10px;font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.bars{display:flex;gap:18px;flex-wrap:wrap}
+.bar-wrap{flex:1;min-width:210px}
+.bar-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px}
+.bar{height:9px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--ok);transition:width .4s}
+.bar i.mid{background:var(--warn)}.bar i.low{background:var(--bad)}
+.ko{padding:11px 13px;border-radius:12px;background:var(--soft-bad);border:1px solid color-mix(in srgb,var(--bad) 28%, var(--line));margin-bottom:9px;color:var(--on-soft)}
+.ko.soft{background:var(--soft-warn);border-color:color-mix(in srgb,var(--warn) 35%, var(--line))}
+.ko.done{background:var(--soft-ok);border-color:color-mix(in srgb,var(--ok) 35%, var(--line))}
+.ko .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.ko .tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--bad)}
+.ko.soft .tag{color:var(--warn)}.ko.done .tag{color:var(--ok)}
+.ko .txt{font-size:12.5px;color:var(--on-soft);margin-top:3px;opacity:.9}
+.ko .ctrl{display:flex;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap}
+.ko-savebar{position:sticky;top:calc(var(--header-h,64px) + 4px);z-index:18;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel) 92%, var(--accent) 8%);box-shadow:0 8px 24px color-mix(in srgb,var(--bg) 55%, transparent);backdrop-filter:blur(8px)}
+.ko-savebar .hint{margin:0;max-width:42rem}
+.kwrow{display:flex;gap:9px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--panel2);margin-bottom:7px;flex-wrap:wrap;color:var(--text)}
+.kwrow.have{background:var(--soft-ok);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ok) 35%, var(--line));color:var(--on-soft)}
+.kwrow.have .meta{color:color-mix(in srgb,var(--on-soft) 65%, transparent)}
+.kwrow .lab{font-weight:600;min-width:190px}
+.kwrow .meta{font-size:11.5px;color:var(--muted);flex:1;min-width:160px}
+.phrase{margin:14px 0 6px;font-size:13.5px;line-height:1.45}
+.expect{margin:4px 0 0;padding-left:18px}
+.expect li{margin:5px 0;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ok) 35%, var(--line));background:var(--soft-ok);color:color-mix(in srgb,var(--ok) 55%, #000)}
+input[type=text],select,textarea{
+  background:var(--field)!important;color:var(--field-text)!important;caret-color:var(--field-text);
+  border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;min-height:40px;
+}
+input[type=text]::placeholder,textarea::placeholder{color:var(--field-muted);opacity:.9}
+input[type=text]{min-width:150px}
+input.grow{flex:1;min-width:220px}
+textarea{width:100%;min-height:150px;font:13px/1.55 ui-monospace,Menlo,monospace;resize:vertical}
+select{font-size:13px}
+iframe{width:100%;height:780px;border:1px solid var(--line);border-radius:var(--radius);background:var(--field);margin-top:10px}
+iframe.letter{height:520px}
+details.fold{margin-top:12px}
+details.fold>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:0 14px;min-height:40px;font-weight:600}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold[open]>summary{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%, var(--panel))}
+details.fold .body{margin-top:12px}
+textarea.short{min-height:64px}
+textarea.fit{min-height:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal.on{display:flex}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(780px,100%);max-height:90vh;overflow:auto;color:var(--text)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vers{display:flex;flex-direction:column;gap:4px}
+.ver{display:flex;align-items:center;gap:10px;font-size:12px}
+.ver .vlab{width:150px;color:var(--muted);flex:none}.ver .bar{flex:1}
+.ver .num{width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.issue{font-size:12px;padding:7px 10px;border-radius:10px;background:var(--panel2);margin-bottom:6px;border-left:3px solid var(--line);color:var(--text)}
+.issue.critical{border-left-color:var(--bad)}.issue.warn{border-left-color:var(--warn)}.issue.info{border-left-color:var(--muted)}
+.issue .ev{color:var(--muted);font-family:ui-monospace,Menlo,monospace;font-size:11px;margin-top:3px;word-break:break-all}
+.hint{font-size:12px;color:var(--muted);margin-top:9px;line-height:1.6}
+.banner{font-size:12.5px;padding:9px 12px;border-radius:10px;background:var(--soft-warn);border:1px solid color-mix(in srgb,var(--warn) 35%, var(--line));color:var(--on-soft);margin-top:10px}
+.saved{color:var(--ok);font-size:12px}
+label.f{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+.cboxes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;margin-top:4px}
+.cbox{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--field);color:var(--field-text);cursor:pointer;display:flex;gap:5px;align-items:center}
+.cbox.on{border-color:color-mix(in srgb,var(--ok) 45%, var(--line));background:var(--soft-ok);color:color-mix(in srgb,var(--ok) 55%, #000)}
+.cbox input{margin:0}
+.chip.click,.chip .click{cursor:pointer}
+.chip{display:inline-flex;gap:6px;align-items:center}
+.chip .x{opacity:.55;font-size:11px}
+.chip .x:hover{opacity:1;color:var(--bad)}
+.chip.ex{border-color:var(--line);background:var(--panel2);color:var(--muted)}
+.chip.editing{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%, var(--panel));color:var(--text)}
+.editpanel{margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%, var(--panel))}
+.must{color:var(--warn);font-weight:700}
+.badge{font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:2px 6px;border-radius:5px;background:var(--soft-warn);color:color-mix(in srgb,var(--warn) 70%, #000);border:1px solid color-mix(in srgb,var(--warn) 35%, var(--line));margin-left:6px}
+.need{border:1px solid color-mix(in srgb,var(--warn) 35%, var(--line));background:var(--soft-warn);border-radius:12px;padding:10px 12px;margin-top:4px;color:var(--on-soft)}.chip.click:hover{border-color:var(--accent)}
+.yrs{display:flex;flex-direction:column;gap:5px}
+.yrow{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:6px 10px;border-radius:10px;background:var(--panel2);border-left:3px solid var(--ok);color:var(--text)}
+.yrow .src{flex-basis:100%;font-size:12px;color:var(--muted);margin:1px 0 0}
+.yrow.no{border-left-color:var(--bad)}
+.yrow.click{cursor:pointer}
+.yrow.click:hover{background:color-mix(in srgb,var(--accent) 10%, var(--panel2))}
+.yrow.open{outline:1px solid var(--accent)}
+.yrow .lab{min-width:220px;font-weight:600;font-size:13px}
+.yrow .meta{font-size:11.5px;color:var(--muted)}
+h2.flash{color:var(--accent);transition:color .3s}
+.page-title,.main h1,.main > .between > div > b,.main .between b{margin:0;font-size:clamp(22px,3vw,28px);letter-spacing:-.03em;line-height:1.15;font-weight:700;color:var(--text)}
+</style>
+</head>
+<body class="ds-page">
+<div class="shell">
+<div class="topbar">
+  <div class="topbar-left">
+    <a class="brand-home" href="/" title="На главную" aria-label="KLIVAS">
+      <img class="brand-mark" src="/static/brand-mark.svg?v=6" width="36" height="36" alt="">
+      <span class="brand-word">LIVAS</span>
+    </a>
+    <div class="seg" aria-label="Разделы">
+      <a href="/vacancies/">Вакансии</a>
+      <a class="on" href="/app/">Отклики</a>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="settings-slot is-empty" aria-hidden="true"></span>
+    <div id="auth-slot"></div>
+    <div class="themes" id="themes" aria-label="Тема"></div>
+  </div>
+</div>
+<h1 class="ds-display page-title-row">Отклики</h1>
+<div class="app">
+  <aside class="side">
+    <p class="sub">CV · совпадение · письма</p>
+    <button class="ghost on" id="baseCvBtn" onclick="openBaseCv()">Базовое CV</button>
+    <button class="ghost" onclick="openNew()">+ Новая вакансия</button>
+    <button class="ghost sm" onclick="openApply()">Данные для отклика</button>
+    <input class="ds-search" id="threadSearch" type="search" placeholder="Поиск компании…" aria-label="Поиск компании">
+    <div id="baseCvGate" class="ds-banner" hidden>Нужно базовое CV, чтобы считать совпадение и письма.<button type="button" onclick="openBaseCv()">Загрузить</button></div>
+    <div class="threads" id="threads"></div>
+    <p class="sub" id="aiNote"></p>
+  </aside>
+  <main class="main" id="main"><div class="empty">Выбери вакансию слева или добавь новую.</div></main>
+</div>
+</div>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+
+<script src="/static/ds-select.js"></script>
+<script src="/static/themes.js"></script>
+<script>
+if(window.JobThemes){
+  JobThemes.applyTheme("otkliki");
+  JobThemes.paintSwitcher(document.getElementById("themes"),"otkliki");
+}
+let STATE={threads:[],themes:{}}, CUR=null, D=null, CLAIMS=null, EDIT_ID=null;
+let CV_EDIT_OPEN=false, LETTER_EDIT_OPEN=false;
+let BASE=null, BASE_EDIT=null;
+let THREAD_FILTER='';
+let BASE_READY=true;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cls=v=>v>=70?'':(v>=45?'mid':'low');
+const bar=(l,v)=>`<div class="bar-wrap"><div class="bar-label"><span>${esc(l)}</span><b>${v}%</b></div>
+  <div class="bar"><i class="${cls(v)}" style="width:${v}%"></i></div></div>`;
+
+async function api(p,b){const o=b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{};
+  const r=await fetch(p,o); if(!r.ok){const e=await r.json().catch(()=>({error:r.statusText})); throw new Error(e.error||'ошибка');} return r.json();}
+
+function baseCvReady(payload){
+  if(!payload) return false;
+  if((payload.name||'').trim() && ((payload.jobs||[]).length || (payload.summary||'').trim())) return true;
+  return false;
+}
+
+async function refreshBaseGate(){
+  try{
+    BASE=await api('/api/base-cv');
+    BASE_READY=baseCvReady(BASE);
+  }catch(_){ BASE_READY=false; }
+  const gate=document.getElementById('baseCvGate');
+  if(gate) gate.hidden=BASE_READY;
+  return BASE_READY;
+}
+
+function filteredThreads(){
+  const q=THREAD_FILTER.trim().toLowerCase();
+  if(!q) return STATE.threads||[];
+  return (STATE.threads||[]).filter(t=>{
+    const blob=((t.company||'')+' '+(t.role||'')+' '+(t.slug||'')).toLowerCase();
+    return blob.includes(q);
+  });
+}
+
+function paintThreads(){
+  const rows=filteredThreads();
+  document.getElementById('threads').innerHTML = rows.map(t=>`
+    <div class="thread ${t.slug===CUR?'active':''}" draggable="true" data-slug="${esc(t.slug)}"
+         onclick="openThread('${t.slug}')">
+      <button class="del" title="Удалить вакансию" aria-label="Удалить вакансию ${esc(t.company)}"
+              onclick="event.stopPropagation();deleteThread('${t.slug}')">🗑</button>
+      <div class="co">${esc(t.company)}</div><div class="ro">${esc(t.role)}</div>
+      <div class="cov">${t.last_coverage!=null?'совпадение '+t.last_coverage+'% · версий '+t.versions:'не разобрано'}</div>
+    </div>`).join('') || `<p class="sub">${THREAD_FILTER.trim()?'Ничего не найдено':'Пока пусто'}</p>`;
+  wireDrag();
+}
+
+async function loadState(){
+  STATE=await api('/api/state');
+  document.getElementById('aiNote').textContent = STATE.ai_available
+    ? 'Перевод заметок: через API-ключ' : 'Перевод заметок: словарь + очередь (ключа нет)';
+  const baseBtn=document.getElementById('baseCvBtn');
+  if(baseBtn) baseBtn.classList.toggle('on', CUR==='__base__');
+  paintThreads();
+  await refreshBaseGate();
+}
+
+/* ---------- удаление и порядок вакансий ---------- */
+async function deleteThread(slug){
+  const t=STATE.threads.find(x=>x.slug===slug); if(!t) return;
+  if(!confirm(`Удалить вакансию «${t.company} — ${t.role}»?\n\nОна пропадёт из списка, а плагин на её странице начнёт с нуля. `+
+              `Файлы не стираются насовсем: папка переедет в threads/_deleted, её можно вернуть руками.`)) return;
+  await api('/api/threads/delete',{slug});
+  if(CUR===slug){CUR=null;D=null;history.replaceState(null,'',location.pathname);
+    document.getElementById('main').innerHTML='<div class="empty">Вакансия удалена. Выбери другую слева или добавь новую.</div>';}
+  await loadState();
+}
+
+function wireDrag(){
+  const box=document.getElementById('threads');
+  let dragged=null;
+  box.querySelectorAll('.thread').forEach(el=>{
+    el.addEventListener('dragstart',e=>{dragged=el;el.classList.add('dragging');e.dataTransfer.effectAllowed='move';});
+    el.addEventListener('dragend',()=>{el.classList.remove('dragging');
+      box.querySelectorAll('.thread').forEach(x=>x.classList.remove('drop-before','drop-after'));});
+    el.addEventListener('dragover',e=>{
+      if(!dragged||dragged===el) return; e.preventDefault();
+      const r=el.getBoundingClientRect(), after=(e.clientY-r.top)>r.height/2;
+      el.classList.toggle('drop-after',after); el.classList.toggle('drop-before',!after);});
+    el.addEventListener('dragleave',()=>el.classList.remove('drop-before','drop-after'));
+    el.addEventListener('drop',async e=>{
+      e.preventDefault(); if(!dragged||dragged===el) return;
+      const after=el.classList.contains('drop-after');
+      el.classList.remove('drop-before','drop-after');
+      el.parentNode.insertBefore(dragged, after? el.nextSibling : el);
+      const slugs=[...box.querySelectorAll('.thread')].map(x=>x.dataset.slug);
+      await api('/api/threads/order',{slugs}); await loadState();});
+  });
+}
+
+function openNew(){
+  document.getElementById('modalBox').innerHTML=`<h2 style="margin-top:0">Новая вакансия</h2>
+    <p class="hint" style="margin-top:0">Вставь сообщение из Telegram или текст роли. Компания, должность и требования прочитаются из этого текста.</p>
+    <textarea id="nT" style="min-height:280px" placeholder="Вставь переписку или описание роли"></textarea>
+    <div class="row" style="margin-top:8px"><label class="sub">Файл .txt <input type="file" id="nF" accept=".txt,.md,text/plain" style="margin-left:8px"></label></div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end">
+      <button onclick="closeModal()">Отмена</button><button class="primary" onclick="createThread()">Добавить на страницу</button></div>`;
+  document.getElementById('nF').onchange=e=>{
+    const f=e.target.files&&e.target.files[0]; if(!f) return;
+    const reader=new FileReader();
+    reader.onload=()=>{ document.getElementById('nT').value=String(reader.result||''); };
+    reader.readAsText(f);
+  };
+  document.getElementById('modal').classList.add('on');
+}
+function closeModal(){document.getElementById('modal').classList.remove('on');}
+async function createThread(){
+  const vacancy=document.getElementById('nT').value.trim();
+  if(!vacancy){alert('Вставь текст вакансии');return;}
+  const r=await api('/api/threads',{vacancy});
+  closeModal(); CUR=r.slug; await loadState(); openThread(r.slug);
+}
+
+let OPEN_SEQ=0;
+async function openThread(slug){
+  const seq=++OPEN_SEQ;
+  CUR=slug;
+  BASE=null; BASE_EDIT=null;
+  const want='#'+encodeURIComponent(slug);
+  if(location.hash!==want) history.replaceState(null,'',want);
+  const data=await api('/api/thread?slug='+encodeURIComponent(slug));
+  if(seq!==OPEN_SEQ||CUR!==slug) return;
+  D=data;
+  CLAIMS=JSON.parse(JSON.stringify(D.claims||{keywords:{},knockouts:{},highlights:{}}));
+  CLAIMS.keywords=CLAIMS.keywords||{}; CLAIMS.knockouts=CLAIMS.knockouts||{}; CLAIMS.highlights=CLAIMS.highlights||{};
+  await loadState();
+  if(seq!==OPEN_SEQ||CUR!==slug) return;
+  document.title=D.meta.company+' — '+D.meta.role;
+  render();
+}
+
+async function openBaseCv(){
+  const seq=++OPEN_SEQ;
+  CUR='__base__';
+  D=null; CLAIMS=null; EDIT_ID=null;
+  if(location.hash!=='#base') history.replaceState(null,'','#base');
+  BASE=await api('/api/base-cv');
+  if(seq!==OPEN_SEQ||CUR!=='__base__') return;
+  BASE_EDIT=null;
+  document.title='Базовое CV';
+  await loadState();
+  renderBase();
+}
+
+function renderBase(){
+  if(!BASE) return;
+  const t=BASE.theme, r=Date.now();
+  const themeBtns=Object.entries(BASE.themes).map(([id,th],i)=>
+    `<button class="sm ${id===t?'on':''}" title="${esc(th.desc)}" onclick="setBaseTheme('${id}')">${i+1}. ${esc(th.name)}</button>`).join('');
+  document.getElementById('main').innerHTML=`
+    <div class="between" style="align-items:flex-start">
+      <div><h2 class="page-title">Базовое CV</h2>
+        <p class="sub" style="margin:2px 0 0">источник правды для всех откликов · шаблон: ${esc(BASE.themes[t].name)}</p></div>
+      <span class="sub" id="flash"></span>
+    </div>
+
+    <h2 class="sec">CV</h2>
+    <div class="card">
+      <div class="between"><div class="row">${themeBtns}
+        <label class="cbox ${BASE.out_skills?'on':''}" style="margin-left:6px" title="Стек из опыта уходит в Skills двумя колонками с годами">
+          <input type="checkbox" ${BASE.out_skills?'checked':''} onchange="setBaseOutSkills(this.checked)"> OutSkills</label>
+        </div>
+        <div class="row">
+          <button class="sm primary" onclick="location.href='/base.pdf'">Скачать PDF</button>
+          <button class="sm" onclick="printBase()">Печать</button>
+          <button class="sm" onclick="location.href='/base.pdf?format=docx'">Скачать DOCX</button>
+        </div></div>
+      <iframe id="cvFrame" src="/cv.html?cv=base&theme=${t}&out_skills=${BASE.out_skills?1:0}&r=${r}"></iframe>
+    </div>
+
+    <h2 class="sec">Шапка</h2>
+    <div class="card">
+      <label class="f">Должность в шапке</label>
+      <input type="text" id="baseTitle" class="grow" style="width:100%" value="${esc(BASE.title||'')}">
+      <label class="f" style="margin-top:10px">Summary</label>
+      <textarea id="baseSummary" style="min-height:110px">${esc(BASE.summary||'')}</textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="primary sm" onclick="saveBaseHead()">Сохранить шапку</button>
+      </div>
+    </div>
+
+    <h2 class="sec">Skills и годы</h2>
+    <div class="card">
+      <p class="hint" style="margin-top:0">Отметь компании у каждого навыка — годы считаются по датам этих компаний и сразу видны в OutSkills.
+        Секции те же, что в CV. Нажми навык, чтобы выбрать компании.</p>
+      <div class="row" style="margin-bottom:10px">
+        <button class="sm" onclick="seedBaseSkills()">Заполнить из стека опыта</button>
+        <button class="primary sm" onclick="saveBaseSkills()">Сохранить Skills</button>
+      </div>
+      ${baseSkillMap()}
+    </div>`;
+}
+
+function baseItem(label){
+  for(const g of (BASE.skill_map||[])){
+    for(const it of (g.items||[])){ if(it.label===label) return it; }
+  }
+  return null;
+}
+function basePicked(label){
+  const box=BASE.skill_companies||{};
+  if(Object.prototype.hasOwnProperty.call(box, label)) return (box[label]||[]).slice();
+  return ((baseItem(label)||{}).companies||[]).slice();
+}
+function baseEnsure(label){
+  BASE.skill_companies=BASE.skill_companies||{};
+  if(!Object.prototype.hasOwnProperty.call(BASE.skill_companies, label))
+    BASE.skill_companies[label]=basePicked(label);
+  return BASE.skill_companies[label];
+}
+
+function baseSkillMap(){
+  if(!BASE||!BASE.skill_map) return '';
+  let idx=0;
+  BASE._flat=[];
+  return BASE.skill_map.map(group=>`
+    <p class="f" style="margin:16px 0 6px">${esc(group.group)}</p>
+    <div class="yrs">${(group.items||[]).map(item=>{
+      const i=idx++;
+      BASE._flat[i]=item.label;
+      const open=BASE_EDIT===item.label;
+      const picked=basePicked(item.label);
+      const human=item.years||'не отмечено';
+      return `<div>
+        <div class="yrow ${item.months?'ok':'no'} click ${open?'open':''}" onclick="toggleBaseSkill(${i})">
+          <span class="lab">${esc(item.label)}</span><b>${esc(human)}</b>
+          <span class="meta">${picked.length?esc(picked.join(', ')):'компании не отмечены'}</span>
+        </div>
+        ${open?baseSkillEdit(i, picked):''}
+      </div>`;
+    }).join('')}</div>`).join('');
+}
+
+function baseSkillEdit(i, picked){
+  const set=new Set(picked||[]);
+  const allOn=BASE.jobs.length&&BASE.jobs.every(j=>set.has(j.company));
+  const boxes=(BASE.jobs||[]).map((j,ji)=>`<label class="cbox ${set.has(j.company)?'on':''}">
+    <input type="checkbox" ${set.has(j.company)?'checked':''}
+      onclick="event.stopPropagation();baseJobToggle(${i},${ji},this.checked)">
+    ${esc(j.company)} <span class="sub">${esc(j.period)}</span></label>`).join('');
+  return `<div class="editpanel" onclick="event.stopPropagation()">
+    <div class="cboxes"><button type="button" class="sm ${allOn?'on':''}"
+      onclick="baseSelectAll(${i})">все</button>${boxes}</div>
+    <div class="row" style="margin-top:9px">
+      <button class="primary sm" onclick="saveBaseSkills()">Сохранить</button>
+      <button class="sm" onclick="BASE_EDIT=null;renderBase()">Закрыть</button>
+    </div>
+  </div>`;
+}
+
+function toggleBaseSkill(i){
+  const label=(BASE._flat||[])[i];
+  if(!label) return;
+  if(BASE_EDIT===label){ BASE_EDIT=null; }
+  else{ BASE_EDIT=label; baseEnsure(label); }
+  renderBase();
+}
+function baseJobToggle(i, ji, on){
+  const label=(BASE._flat||[])[i];
+  const company=((BASE.jobs||[])[ji]||{}).company;
+  if(!label||!company) return;
+  const cur=baseEnsure(label).slice();
+  if(on){ if(!cur.includes(company)) cur.push(company); }
+  else{ const at=cur.indexOf(company); if(at>=0) cur.splice(at,1); }
+  BASE.skill_companies[label]=cur;
+  renderBase();
+}
+function baseSelectAll(i){
+  const label=(BASE._flat||[])[i];
+  if(!label) return;
+  BASE.skill_companies=BASE.skill_companies||{};
+  BASE.skill_companies[label]=(BASE.jobs||[]).map(j=>j.company);
+  renderBase();
+}
+async function setBaseTheme(id){
+  BASE=await api('/api/base-cv',{theme:id});
+  renderBase(); flash('Шаблон сохранён');
+}
+async function setBaseOutSkills(on){
+  BASE=await api('/api/base-cv',{out_skills:!!on});
+  renderBase();
+}
+async function saveBaseHead(){
+  BASE=await api('/api/base-cv',{
+    title:document.getElementById('baseTitle').value,
+    summary:document.getElementById('baseSummary').value
+  });
+  BASE_READY=baseCvReady(BASE);
+  const gate=document.getElementById('baseCvGate');
+  if(gate) gate.hidden=BASE_READY;
+  renderBase(); flash('Шапка сохранена');
+}
+async function saveBaseSkills(){
+  BASE=await api('/api/base-cv',{skill_companies:BASE.skill_companies||{}});
+  BASE_EDIT=null;
+  BASE_READY=baseCvReady(BASE);
+  const gate=document.getElementById('baseCvGate');
+  if(gate) gate.hidden=BASE_READY;
+  renderBase(); flash('Skills сохранены — годы пересчитаны');
+}
+async function seedBaseSkills(){
+  BASE=await api('/api/base-cv',{seed:true});
+  renderBase(); flash('Отмечено по стеку опыта — проверь и поправь');
+}
+function printBase(){
+  const url='/cv.html?cv=base&theme='+encodeURIComponent(BASE.theme)+'&out_skills='+(BASE.out_skills?1:0);
+  const w=window.open(url,'_blank'); if(w) w.addEventListener('load',()=>setTimeout(()=>w.print(),350));
+}
+
+/* ---------- отсекающие условия ---------- */
+/* сверка условия с тобой: проходишь / не проходишь / нужно проверить или ответить */
+function fitLine(f){
+  if(!f) return '';
+  const look={ok:['✓','#57c98a'],fail:['✕','#ff6b5e'],check:['!','#ffb454'],todo:['?','#ffb454']}[f.verdict]||['','#8b93a3'];
+  return `<div class="txt" style="color:${look[1]}">${look[0]} ${esc(f.why)}</div>`;
+}
+
+/* вопрос анкеты: ответ уходит в форму отклика через плагин, в CV — никогда */
+function formQHtml(k,c){
+  const yesno=/\b(yes|no)\b/i.test(k.value);
+  const letter=/cover letter/i.test(k.line);
+  const done=yesno? (c.status==='ok'||c.status==='no') : (letter? !!(D.letter||'').trim() : !!(c.answer||'').trim());
+  let ctrl;
+  if(letter){
+    ctrl=`<span class="sub">Возьмётся из блока «Cover letter» ниже${(D.letter||'').trim()?' — он уже написан':' — он пока пустой'}.</span>`;
+  }else if(yesno){
+    ctrl=[['ok','YES'],['no','NO']].map(([s,t])=>`<button class="sm ${c.status===s?(s==='no'?'on':'yes'):''}"
+      onclick="setKo('${k.id}','${esc(k.label)}','${s}')">${t}</button>`).join('')+
+      `<span class="sub">плагин отметит это в анкете</span>`;
+  }else{
+    ctrl=`<input type="text" class="grow" placeholder="Ответ для анкеты — лучше сразу по-английски"
+      value="${esc(c.answer||'')}" oninput="koAnswer('${k.id}','${esc(k.label)}',this.value)">`;
+  }
+  return `<div class="ko ${done?'done':''}">
+    <div class="top"><span class="tag">${esc(k.label)}</span>${yesno||k.value?`<b>${esc(yesno?'да / нет':k.value)}</b>`:''}
+      <span class="sub">в CV не попадает</span></div>
+    <div class="txt">${esc(k.line)}</div>
+    ${fitLine(k.fit)}
+    <div class="ctrl">${ctrl}</div>
+  </div>`;
+}
+
+function koHtml(){
+  if(!D.knockouts.length) return '<p class="sub">Явных отсекающих условий не найдено — перечитай вакансию глазами.</p>';
+  const hard=['permit','onsite','location_fixed','years','years2','degree'];
+  return D.knockouts.map(k=>{
+    const c=CLAIMS.knockouts[k.id]||{};
+    if(k.code==='form_q') return formQHtml(k,c);
+    const done=c.status==='ok'||c.status==='partial';
+    // условие пройдено по твоим данным (стаж 13+ при требовании 8+) — отвечать не нужно:
+    // показываем вывод, кнопки прячем под «изменить»
+    const auto=!c.status&&k.fit&&k.fit.verdict==='ok';
+    if(auto) return `<div class="ko done">
+      <div class="top"><span class="tag ok">${esc(k.label)}</span><b>${esc(k.value)}</b>
+        <span class="sub">проходишь автоматически</span>
+        <a href="#" class="sub" style="margin-left:auto" onclick="this.closest('.ko').outerHTML=koFull('${k.id}');return false">изменить</a></div>
+      <div class="txt">${esc(k.line)}</div>
+      ${fitLine(k.fit)}
+    </div>`;
+    return koFull(k.id);}).join('');
+}
+
+function koFull(id){
+    const k=D.knockouts.find(x=>x.id===id), c=CLAIMS.knockouts[k.id]||{};
+    const hard=['permit','onsite','location_fixed','years','years2','degree'];
+    const done=c.status==='ok'||c.status==='partial';
+    return `<div class="ko ${done?'done':(hard.includes(k.code)?'':'soft')}">
+      <div class="top"><span class="tag">${esc(k.label)}</span><b>${esc(k.value)}</b>
+        ${k.expected?`<span class="sub">вакансия ожидает: ${esc(k.expected)}+ лет</span>`:''}</div>
+      <div class="txt">${esc(k.line)}</div>
+      ${fitLine(k.fit)}
+      <div class="ctrl">
+        ${['ok','partial','no'].map(s=>`<button class="sm ${c.status===s?(s==='no'?'on':'yes'):''}"
+          onclick="setKo('${k.id}','${esc(k.label)}','${s}')">${s==='ok'?'Есть':(s==='partial'?'Частично':'Нет')}</button>`).join('')}
+        <input type="text" class="grow" placeholder="Что писать в CV — можно по-русски"
+          value="${esc(c.answer||'')}" oninput="koAnswer('${k.id}','${esc(k.label)}',this.value)">
+        ${k.expected?`<input type="text" style="min-width:90px" placeholder="мои годы"
+          value="${esc(c.years||'')}" oninput="koYears('${k.id}','${esc(k.label)}',this.value)">`:''}
+      </div>
+      ${c.english?`<div class="txt" style="color:#a8e6bd">→ в CV: ${esc(c.english)}</div>`:''}
+    </div>`;
+}
+function ensureKo(id,label){CLAIMS.knockouts[id]=CLAIMS.knockouts[id]||{label};CLAIMS.knockouts[id].label=label;return CLAIMS.knockouts[id];}
+function setKo(id,label,s){const k=ensureKo(id,label);k.status=(k.status===s?'':s);render();}
+function koAnswer(id,label,v){ensureKo(id,label).answer=v;}
+function koYears(id,label,v){ensureKo(id,label).years=v;}
+
+/* ---------- ключевые слова ---------- */
+function shownJobs(id){
+  const c=CLAIMS.keywords[id]||{};
+  if(c.status==='have') return c.jobs||[];
+  const tenure=(D.skill_years||[]).find(y=>y.id===id);
+  return (tenure&&tenure.mode!=='level'&&tenure.companies)||[];
+}
+
+function companyBoxes(id, withPeriod){
+  const picked=shownJobs(id);
+  const allOn=D.jobs.length&&D.jobs.every(j=>picked.includes(j.company));
+  const boxes=D.jobs.map(j=>`<label class="cbox ${picked.includes(j.company)?'on':''}">
+      <input type="checkbox" ${picked.includes(j.company)?'checked':''} onchange="kwJobToggle('${id}','${esc(j.company)}',this.checked)">
+      ${esc(j.company)}${withPeriod?` <span class="sub">${esc(j.period)}</span>`:''}</label>`).join('');
+  return `<button type="button" class="sm ${allOn?'on':''}" onclick="kwSelectAll('${id}')">все</button>${boxes}`;
+}
+
+function kwRow(r, nested){
+  const c=CLAIMS.keywords[r.id]||{};
+  const have=c.status==='have';
+  const isProduct=(r.kind||'skill')==='product';
+  const meta=nested?'':(r.note||(r.phrase?'':('в вакансии: «'+(r.vacancy_aliases[0]||'')+'»')));
+  return `<div class="kwrow ${have?'have':''}">
+    <div class="row" style="width:100%">
+      <button class="sm ${have?'yes':''}" onclick="toggleKw('${r.id}')">${have?'✓ есть':'есть у меня'}</button>
+      <span class="lab">${esc(r.label)}${r.bucket==='must'?' <span class="must">*</span>':''}
+        ${isProduct?'<span class="badge">продукт</span>':''}</span>
+      ${meta?`<span class="meta">${esc(meta)}</span>`:''}
+    </div>
+    ${have?`<input type="text" class="grow" style="width:100%" placeholder="уточнение — можно по-русски"
+        value="${esc(c.note||'')}" oninput="kwNote('${r.id}',this.value)">
+      <div class="cboxes"><span class="sub">в каких компаниях был этот опыт:</span>${companyBoxes(r.id,false)}</div>`:''}
+  </div>`;
+}
+
+function kwGroups(status){
+  const rows=D.rows.filter(r=>r.status===status);
+  if(!rows.length) return '<p class="sub">—</p>';
+  const seen=new Set();
+  let html='';
+  rows.forEach(r=>{
+    const phrase=(r.phrase&&r.phrase.toLowerCase()!==(r.label||'').toLowerCase())?r.phrase:'';
+    if(!phrase){ html+=kwRow(r,false); return; }
+    if(seen.has(phrase)) return;
+    seen.add(phrase);
+    const items=rows.filter(x=>x.phrase===phrase);
+    html+=`<p class="phrase">${esc(phrase)}</p>`+items.map(x=>kwRow(x,true)).join('');
+  });
+  return html;
+}
+
+function expectationsHtml(){
+  const items=D.expectations||[];
+  if(!items.length) return '';
+  return `<p class="f" style="margin-top:16px">Ожидания роли <span class="sub">— созвоны, ревью, участие. Это не навык и в Skills не пишется.</span></p>
+    <ul class="expect">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+}
+
+function editKw(id){
+  EDIT_ID = (EDIT_ID===id? null : id);
+  render();
+  if(EDIT_ID){
+    const el=document.getElementById('yr-'+EDIT_ID);
+    if(el) el.scrollIntoView({block:'center'});
+  }
+}
+
+function editPanel(){
+  if(!EDIT_ID) return '';
+  const r=D.rows.find(x=>x.id===EDIT_ID);
+  if(!r) return '';
+  const c=CLAIMS.keywords[EDIT_ID]||{};
+  const tenure=(D.skill_years||[]).find(y=>y.id===EDIT_ID);
+  return `<div class="editpanel">
+    <div class="row" style="justify-content:space-between">
+      <b>${esc(r.label)}</b>
+      <span class="sub">${tenure? 'сейчас засчитано: '+esc(tenure.human) : 'стаж пока не считается — компании не отмечены'}</span>
+    </div>
+    <div class="cboxes" style="margin-top:8px"><span class="sub">компании, где этот опыт реально был:</span>${companyBoxes(EDIT_ID,true)}</div>
+    <input type="text" class="grow" style="width:100%;margin-top:8px" placeholder="уточнение — можно по-русски"
+      value="${esc(c.note||'')}" oninput="kwNote('${EDIT_ID}',this.value)">
+    <div class="row" style="margin-top:9px">
+      <button class="primary sm" onclick="saveClaims('Компании сохранены, стаж пересчитан')">Сохранить и пересчитать</button>
+      <button class="sm" onclick="editKw('${EDIT_ID}')">Закрыть</button>
+    </div>
+  </div>`;
+}
+
+function toggleKw(id){const c=CLAIMS.keywords[id]||{};c.status=c.status==='have'?'':'have';CLAIMS.keywords[id]=c;render();}
+function kwNote(id,v){CLAIMS.keywords[id]=CLAIMS.keywords[id]||{status:'have'};CLAIMS.keywords[id].note=v;}
+function kwJobToggle(id,company,on){
+  const c=CLAIMS.keywords[id]=CLAIMS.keywords[id]||{};
+  const seed=(c.jobs&&c.jobs.length)?c.jobs.slice():shownJobs(id).slice();
+  c.status='have';
+  c.jobs=seed;
+  if(on){ if(!c.jobs.includes(company)) c.jobs.push(company); }
+  else c.jobs=c.jobs.filter(x=>x!==company);
+  render();
+}
+function kwSelectAll(id){
+  const c=CLAIMS.keywords[id]=CLAIMS.keywords[id]||{};
+  if(c.status!=='have') c.status='have';
+  c.jobs=D.jobs.map(j=>j.company);
+  render();
+}
+function excludeKw(id){const c=CLAIMS.keywords[id]||{};c.status=c.status==='exclude'?'':'exclude';CLAIMS.keywords[id]=c;render();}
+
+function highlightSection(){
+  const items=D.highlights||[];
+  if(!items.length) return '';
+  CLAIMS.highlights=CLAIMS.highlights||{};
+  const rows=items.map(h=>{
+    const c=CLAIMS.highlights[h.id]||{};
+    const have=c.status==='have';
+    const personal=!!c.personal;
+    return `<div class="kwrow ${have?'have':''}">
+      <div class="row" style="width:100%">
+        <button class="sm ${have?'yes':''}" onclick="toggleHl('${h.id}')">${have?'✓ есть':'есть у меня'}</button>
+        <span class="lab">${esc(h.label)}</span>
+      </div>
+      <p class="hint" style="margin:6px 0 0">${esc(h.line)}</p>
+      ${have?`<label class="cbox ${personal?'on':''}" style="margin-top:8px"><input type="checkbox" ${personal?'checked':''} onchange="hlPersonal('${h.id}',this.checked)"> своим опытом, не только в компании — как пользователь</label>
+        <input type="text" class="grow" style="width:100%;margin-top:8px" placeholder="как именно: 3 года пользуюсь как живой пользователь и понимаю механику"
+          value="${esc(c.note||'')}" oninput="hlNote('${h.id}',this.value)">
+        <div class="cboxes"><span class="sub">и в каких компаниях это было в работе:</span>${hlBoxes(h.id)}</div>`:''}
+    </div>`;
+  }).join('');
+  return `<p class="f" style="margin:0 0 2px">Механика продукта <span class="sub">— того, как устроен продукт, в словаре навыков нет. Отметь, если понимаешь: своим опытом, в компании, или и так и так.</span></p>
+      ${rows}`;
+}
+
+function toggleHl(id){
+  const h=(D.highlights||[]).find(x=>x.id===id)||{};
+  CLAIMS.highlights=CLAIMS.highlights||{};
+  const c=CLAIMS.highlights[id]||{};
+  c.status=c.status==='have'?'':'have';
+  c.label=h.label||c.label||'';
+  c.line=h.line||c.line||'';
+  CLAIMS.highlights[id]=c;
+  render();
+}
+function hlPersonal(id,on){
+  const c=CLAIMS.highlights[id]=CLAIMS.highlights[id]||{status:'have'};
+  c.personal=on;
+  render();
+}
+function hlNote(id,v){
+  const c=CLAIMS.highlights[id]=CLAIMS.highlights[id]||{status:'have'};
+  c.note=v;
+  delete c.english;
+}
+function hlJobToggle(id,company,on){
+  const c=CLAIMS.highlights[id]=CLAIMS.highlights[id]||{status:'have'};
+  c.jobs=c.jobs||[];
+  if(on){ if(!c.jobs.includes(company)) c.jobs.push(company); }
+  else c.jobs=c.jobs.filter(x=>x!==company);
+  render();
+}
+function hlBoxes(id){
+  const picked=(CLAIMS.highlights[id]||{}).jobs||[];
+  return D.jobs.map(j=>`<label class="cbox ${picked.includes(j.company)?'on':''}">
+      <input type="checkbox" ${picked.includes(j.company)?'checked':''} onchange="hlJobToggle('${id}','${esc(j.company)}',this.checked)">
+      ${esc(j.company)}</label>`).join('');
+}
+
+async function saveClaims(note){
+  CLAIMS.title=document.getElementById('cvTitle')?.value ?? CLAIMS.title;
+  CLAIMS.tagline=document.getElementById('cvTagline')?.value ?? CLAIMS.tagline;
+  CLAIMS.summary_key=document.getElementById('cvSummary')?.value ?? CLAIMS.summary_key;
+  D=await api('/api/claims',{slug:CUR,claims:CLAIMS});
+  CLAIMS=JSON.parse(JSON.stringify(D.claims)); CLAIMS.keywords=CLAIMS.keywords||{}; CLAIMS.knockouts=CLAIMS.knockouts||{}; CLAIMS.highlights=CLAIMS.highlights||{};
+  render(); flash(note||'Сохранено, CV пересобрано');
+}
+async function saveKnockouts(){
+  await saveClaims('Ответы анкеты сохранены');
+  const bar=document.getElementById('conditions');
+  if(bar) bar.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function flash(msg){const el=document.getElementById('flash'); if(!el)return; el.textContent=msg; setTimeout(()=>{el.textContent='';},2600);}
+
+function skillYears(){
+  if(!D.skill_years||!D.skill_years.length) return '<p class="sub">Пока нечего считать — отметь навыки и компании выше.</p>';
+  const bar=D.skill_years.find(x=>x.mode!=='level'&&x.expected_years);
+  const rows=D.skill_years.map(x=>{
+    const level=x.mode==='level';
+    const open=!level&&EDIT_ID===x.id;
+    const row=`<div class="yrow ${x.enough?'ok':'no'} ${level?'':'click'} ${open?'open':''}" id="yr-${esc(x.id)}"
+      ${level?'':`onclick="editKw('${x.id}')"`}>
+      <span class="lab">${esc(x.label)}</span><b>${esc(x.human)}</b>
+      <span class="meta">${esc(level?(x.note||''):(x.companies||[]).join(', '))}</span>
+      ${(!level&&x.phrase)?`<div class="src">${esc(x.phrase)}</div>`:''}</div>`;
+    return `<div>${row}${open?editPanel():''}</div>`;
+  }).join('');
+  return (bar?`<p class="hint" style="margin-top:0">Вакансия ожидает ${esc(bar.expected_years)}+ лет. Зелёное — набирается, красное — нет. Нажми на строку, чтобы отметить компании.</p>`:'')
+    + '<div class="yrs">'+rows+'</div>'
+    + `<p class="hint">Стаж считается по датам компаний, где навык отмечен. «все» отмечает каждую компанию — лишнюю можно снять.
+       Уровень языка сверяется с твоим и в годах не считается.
+       Компании, которые сохранил у навыка, запоминаются: в следующей вакансии они уже будут стоять.</p>`;
+}
+
+function recs(){
+  const out=[];
+  D.missing_must.filter(r=>(CLAIMS.keywords[r.id]||{}).status!=='have')
+    .forEach(r=>out.push(`Нет в CV: <b>${esc(r.label)}</b> — вакансия называет это «${esc(r.vacancy_aliases[0]||'')}». Если опыт был — жми «есть у меня» выше.`));
+  D.renamed.filter(r=>(CLAIMS.keywords[r.id]||{}).status!=='have')
+    .forEach(r=>out.push(`<b>${esc(r.label)}</b>: ${esc(r.note)} — отметь, и формулировка вакансии попадёт в CV.`));
+  let html = out.length?`<ul style="margin:4px 0 0;padding-left:18px">${out.map(x=>`<li style="margin:4px 0">${x}</li>`).join('')}</ul>`
+    :'<p class="sub">Всё ключевое покрыто.</p>';
+  if(D.excluded_still_present&&D.excluded_still_present.length) html+=`<div class="banner">Убрано из Skills, но ещё встречается в тексте опыта: ${D.excluded_still_present.map(esc).join(', ')}. Поправь формулировку в нужном пункте опыта, если это ошибочное совпадение.</div>`;
+  if(D.removed&&D.removed.length) html+=`<p class="hint">Удалено из CV: ${D.removed.map(esc).join(', ')}.</p>`;
+  if(D.added_skills.length) html+=`<p class="hint">Добавлено в Skills: ${D.added_skills.map(esc).join(', ')}.</p>`;
+  if(D.added_bullets.length) html+=`<p class="hint">Добавлено в опыт: ${D.added_bullets.map(b=>esc(b.company)+' — «'+esc(b.text)+'»').join(' · ')}</p>`;
+  if(D.translate_queue) html+=`<div class="banner">Часть заметок не переведена автоматически — они в <code>threads/${esc(D.meta.slug)}/translate-queue.md</code>. Попроси любой AI перевести и вписать в <code>claims.json</code>, либо впиши по-английски в поле.</div>`;
+  return html;
+}
+
+function versions(){
+  if(!D.versions.length) return '<p class="sub">Версий пока нет.</p>';
+  return '<div class="vers">'+D.versions.map(v=>`<div class="ver"><div class="vlab">V${v.version} · ${esc(v.date)}</div>
+    <div class="bar"><i class="${cls(v.coverage)}" style="width:${v.coverage}%"></i></div><div class="num">${v.coverage}%</div></div>
+    <div class="sub" style="margin:0 0 6px 150px;font-size:11px">${esc(v.note||'')}</div>`).join('')+'</div>';
+}
+
+function render(){
+  const t=D.theme, r=Date.now();
+  const themeBtns=Object.entries(D.themes).map(([id,th],i)=>
+    `<button class="sm ${id===t?'on':''}" title="${esc(th.desc)}" onclick="setTheme('${id}')">${i+1}. ${esc(th.name)}</button>`).join('');
+  const sumOpts=['<option value="">(авто)</option>'].concat(D.summary_variants.map(k=>
+    `<option value="${esc(k)}" ${(CLAIMS.summary_key||'')===k?'selected':''}>${esc(k)}</option>`)).join('');
+  document.getElementById('main').innerHTML=`
+    <div class="between">
+      <div><h2 class="page-title">${esc(D.meta.company)} — ${esc(D.meta.role)}</h2>
+      <p class="sub" style="margin:2px 0 0">создан ${esc(D.meta.created)} · шаблон: ${esc(D.themes[t].name)}${D.lang?' · язык вакансии: '+esc(D.lang):''}</p></div>
+      <div class="row"><span id="flash" class="saved"></span>
+      <button class="primary" onclick="saveAll()">Сохранить и пересчитать</button></div>
+    </div>
+
+    <h2 class="sec">Текст вакансии</h2>
+    <div class="card">
+      <p class="hint" style="margin-top:0">Это текст именно этой вакансии. Удалил лишнее или поправил формулировку — «Сохранить и пересчитать» заново соберёт навыки, стаж и шапку. Чего в тексте больше нет, из списка уйдёт.</p>
+      <div class="grid2" style="margin-bottom:10px">
+        <div><label class="f">Компания в списке</label>
+          <input type="text" id="metaCompany" class="grow" value="${esc(D.meta.company||'')}" placeholder="например Jit Team"></div>
+        <div><label class="f">Роль в списке</label>
+          <input type="text" id="metaRole" class="grow" value="${esc(D.meta.role||'')}" placeholder="Senior QA Engineer"></div>
+      </div>
+      <p class="hint" style="margin-top:0">Эти два поля идут в левый список и в шапку карточки. После «Сохранить и пересчитать» название сразу меняется.</p>
+      <textarea id="vacText" style="min-height:160px;max-height:320px">${esc(D.vacancy||'')}</textarea>
+      <div class="row" style="margin-top:10px"><button class="sm primary" onclick="saveAll()">Сохранить и пересчитать</button></div>
+    </div>
+
+    <h2 class="sec">Совпадение с вакансией</h2>
+    <div class="card"><div class="bars">${bar('Общее совпадение',D.coverage)}${bar('Обязательные требования',D.must_coverage)}</div></div>
+
+    <h2 class="sec" id="conditions">Отсекающие условия</h2>
+    <div class="card">
+      <div class="ko-savebar">
+        <p class="hint">Ответы на вопросы анкеты — жми «Сохранить ответы», не листая вниз по всей странице.</p>
+        <button class="primary" type="button" onclick="saveKnockouts()">Сохранить ответы</button>
+      </div>
+      ${koHtml()}
+      <p class="hint">Отметь «Есть / Частично» и впиши ответ. «Сохранить ответы» пишет их в тред сразу; в CV попадёт после «Сохранить и пересчитать». Русский текст переводится по словарю (или через API-ключ, если он задан).</p>
+      <div class="banner">ⓘ Отдельные вопросы в форме отклика (виза и право на работу, зарплатные ожидания, локация, график, годы опыта)
+      решаются вне CV: именно по ответам на них у Greenhouse, Ashby и Comeet настраивается автоматический отказ.
+      Мы их подсвечиваем, но не можем ни оценить ответ, ни гарантировать, что автоотказа не будет.</div>
+      <div class="row" style="margin-top:12px;justify-content:flex-end">
+        <button class="primary" type="button" onclick="saveKnockouts()">Сохранить ответы</button>
+      </div>
+    </div>
+
+    <h2 class="sec">Шапка CV под эту вакансию</h2>
+    <div class="card">
+      <div class="grid2">
+        <div><label class="f">Должность в шапке <span class="must">*</span></label><input type="text" id="cvTitle" class="grow"
+          value="${esc(CLAIMS.title||D.cv.title)}" placeholder="${esc(D.suggestions.title)}"></div>
+        <div><label class="f">Вариант summary</label><select id="cvSummary" class="grow">${sumOpts}</select></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="sm" onclick="useSuggested()">Подставить из вакансии</button>
+      </div>
+      <p class="hint">В шапке CV — имя и должность. Авто-предложение: «${esc(D.suggestions.title)}» · summary: ${esc(D.suggestions.summary_key||'базовый')}</p>
+    </div>
+
+    <h2 class="sec">Что сверить с вакансией</h2>
+    <div class="card">
+      <p class="hint" style="margin-top:0">Фраза — как это написано в вакансии. Короткое название под ней — навык: в Skills попадёт оно, не предложение. Отметил «есть у меня» — нажми «Сохранить и пересчитать».</p>
+      ${highlightSection()}
+      <div class="need" style="margin-top:14px"><p class="f" style="margin:0 0 2px">Нет в CV <span class="must">*</span></p>${kwGroups('missing')}</div>
+      <p class="f" style="margin-top:14px">Есть, но названо иначе</p>${kwGroups('named_differently')}
+      <p class="f" style="margin-top:14px">Найдено в CV <span class="sub">— нажми на название, чтобы отметить компании; ✕ убирает ошибочное совпадение</span></p>
+      <div class="chips">${D.rows.filter(x=>x.status==='present').map(x=>`<span class="chip ${EDIT_ID===x.id?'editing':''}" title="${esc(x.phrase||'')}">
+          <span class="click" onclick="editKw('${x.id}')">${esc(x.label)}${(CLAIMS.keywords[x.id]||{}).jobs&&(CLAIMS.keywords[x.id]||{}).jobs.length?' · '+(CLAIMS.keywords[x.id].jobs.length)+'':''}</span>
+          <span class="x click" onclick="excludeKw('${x.id}')">✕</span></span>`).join('')||'—'}</div>
+      ${(D.skill_years||[]).some(y=>y.id===EDIT_ID)?'':editPanel()}
+      ${Object.entries(CLAIMS.keywords).filter(([,c])=>c.status==='exclude').length?`<p class="f" style="margin-top:14px">Исключено вручную <span class="sub">— нажми, чтобы вернуть</span></p>
+      <div class="chips">${Object.entries(CLAIMS.keywords).filter(([,c])=>c.status==='exclude').map(([id])=>{
+        const row=D.rows.find(r=>r.id===id)||{label:id};
+        return `<span class="chip ex click" onclick="excludeKw('${id}')">${esc(row.label)} ↩</span>`;}).join('')}</div>`:''}
+      ${expectationsHtml()}
+      <p class="f" style="margin-top:16px">Стаж по этим навыкам</p>
+      ${skillYears()}
+      <p class="f" style="margin-top:16px">Что дописать</p>
+      ${recs()}
+      <div class="row" style="margin-top:14px"><button class="primary" onclick="saveAll()">Сохранить и пересчитать</button></div>
+    </div>
+
+    <h2 class="sec">CV</h2>
+    <div class="card">
+      <div class="between"><div class="row">${themeBtns}
+        <label class="cbox ${D.out_skills?'on':''}" style="margin-left:6px" title="Стек из опыта уходит в Skills двумя колонками с годами">
+          <input type="checkbox" ${D.out_skills?'checked':''} onchange="setOutSkills(this.checked)"> OutSkills</label>
+        </div>
+        <div class="row"><button class="sm primary" onclick="location.href='/cv.pdf?slug=${esc(D.meta.slug)}'">Скачать PDF</button>
+        <button class="sm" onclick="printDoc('cv')">Печать</button>
+        <button class="sm" onclick="location.href='/cv.docx?slug=${esc(D.meta.slug)}'">Скачать DOCX</button></div></div>
+      <iframe id="cvFrame" src="/cv.html?slug=${esc(D.meta.slug)}&theme=${t}&out_skills=${D.out_skills?1:0}&r=${r}"></iframe>
+      ${cvEditor()}
+    </div>
+
+    <h2 class="sec">История версий</h2>
+    <div class="card">${versions()}</div>
+
+    <h2 class="sec">Cover letter</h2>
+    <div class="card">
+      <div class="row" style="margin-bottom:10px"><button class="sm primary" onclick="draftLetter()">Другой шаблон (1–5)</button>
+        <button class="sm" onclick="location.href='/letter.pdf?slug=${esc(D.meta.slug)}'">Скачать PDF (как Auto apply)</button>
+        <button class="sm" onclick="printDoc('letter')">Печать → PDF</button>
+        <button class="sm" onclick="location.href='/letter.docx?slug=${esc(D.meta.slug)}'">Скачать DOCX</button></div>
+      <iframe class="letter" id="letterFrame" src="/letter.html?slug=${esc(D.meta.slug)}&r=${r}"></iframe>
+      <details class="fold" id="letterFold" ${LETTER_EDIT_OPEN?'open':''}>
+        <summary>Править письмо</summary>
+        <div class="body">
+          <p class="hint" style="margin-top:0">Формат v3: digital letter без CV-шапки. В PDF — обращение, текст, подпись, контакты внизу. В текстовое поле Auto apply контакты не дублируются. «Другой шаблон» — 5 вариантов.</p>
+          <textarea id="letter" placeholder="Нажми «Другой шаблон (1–5)».">${esc(D.letter)}</textarea>
+          <div class="row" style="margin-top:10px"><button class="primary" onclick="saveLetter()">Сохранить правку</button></div>
+        </div>
+      </details>
+    </div>
+
+    <h2 class="sec">Проверка готового файла</h2>
+    <div class="card">
+      <p class="hint" style="margin-top:0">PDF собирается с именем и ролью в названии файла и лежит в <code>threads/${esc(D.meta.slug)}/out/</code>. Нажми на файл — увидишь, что из него вытащит парсер работодателя.</p>
+      <div class="row">${D.files.map(f=>`<button class="sm" onclick="checkFile('${esc(f)}')">${esc(f)}</button>`).join('')||'<span class="sub">Файлов пока нет</span>'}</div>
+      <div id="checkOut"></div>
+    </div>`;
+}
+
+function useSuggested(){
+  document.getElementById('cvTitle').value=D.suggestions.title;
+  const tag=document.getElementById('cvTagline');
+  if(tag) tag.value=D.suggestions.tagline;
+  document.getElementById('cvSummary').value=D.suggestions.summary_key||'';
+  saveAll();
+}
+function linesOf(value){
+  return String(value||'').split('\n').map(s=>s.trim()).filter(Boolean);
+}
+function rowsFor(n){ return Math.min(16, Math.max(3, n||1)); }
+function cvEditor(){
+  const cv=D.cv||{};
+  const skills=(cv.skills||[]).map(g=>`<label class="f">${esc(g.group)}, по одному в строке</label>
+    <textarea class="fit skill-edit" rows="${rowsFor((g.items||[]).length)}" data-group="${esc(g.group)}">${esc((g.items||[]).join('\n'))}</textarea>`).join('');
+  const jobs=(cv.experience||[]).map((job,i)=>{
+    const bullets=(job.bullets||[]).map((b,bi)=>{
+      const label=b.section==='impact'?'Impact':b.section==='scope'?'Scope':'Строка';
+      return `<label class="f">${label}</label>
+        <textarea class="short job-bullet" data-i="${i}" data-b="${bi}" data-section="${esc(b.section||'')}">${esc(b.text||'')}</textarea>`;
+    }).join('');
+    return `<div class="editblock">
+      <h3 style="font-size:14px;margin:16px 0 6px">${esc(job.company)} <span class="sub">${esc(job.start)} – ${esc(job.end)}</span></h3>
+      <label class="f">Должность</label>
+      <input type="text" class="job-title" data-i="${i}" value="${esc(job.title||'')}" style="width:100%">
+      ${bullets}
+      <label class="f">Tech stack, по одному в строке</label>
+      <textarea class="fit job-stack" rows="${rowsFor((job.stack||[]).length)}" data-i="${i}">${esc((job.stack||[]).join('\n'))}</textarea>
+    </div>`;
+  }).join('');
+  const edu=(cv.education||[]).map((e,i)=>`<div class="editblock">
+      <label class="f">Образование · школа</label>
+      <input type="text" class="edu-school" data-i="${i}" value="${esc(e.school||'')}" style="width:100%">
+      <label class="f">Степень</label>
+      <input type="text" class="edu-degree" data-i="${i}" value="${esc(e.degree||'')}" style="width:100%">
+      <label class="f">Годы</label>
+      <input type="text" class="edu-years" data-i="${i}" value="${esc(e.years||'')}" style="width:100%">
+    </div>`).join('');
+  const certs=(cv.certifications||[]).length?`<label class="f">Сертификаты, по одному в строке</label>
+    <textarea class="short" id="cvEditCerts">${esc((cv.certifications||[]).join('\n'))}</textarea>`:'';
+  const langs=(cv.languages||[]).length?`<label class="f">Языки, по одному в строке</label>
+    <textarea class="short" id="cvEditLang">${esc((cv.languages||[]).join('\n'))}</textarea>`:'';
+  return `<details class="fold" id="cvFold" ${CV_EDIT_OPEN?'open':''}>
+    <summary>Править текст</summary>
+    <div class="body">
+      <p class="hint" style="margin-top:0">Это текст превью, PDF и DOCX. Пустая строка пункта убирает его. После сохранения «Сохранить и пересчитать» больше не затирает эти абзацы: новые галочки в текст сам не дописывает, строку добавляешь здесь.</p>
+      <label class="f">Должность в шапке</label>
+      <input type="text" id="cvEditTitle" value="${esc(cv.title||'')}" style="width:100%">
+      <label class="f">Summary</label>
+      <textarea id="cvEditSummary">${esc(cv.summary||'')}</textarea>
+      ${skills}
+      ${jobs}
+      ${edu}
+      ${certs}
+      ${langs}
+      <div class="row" style="margin-top:12px"><button class="primary" onclick="saveCvText()">Сохранить текст CV</button></div>
+    </div>
+  </details>`;
+}
+function bumpFrame(id){
+  const frame=document.getElementById(id);
+  if(!frame) return;
+  const url=new URL(frame.getAttribute('src'), location.origin);
+  url.searchParams.set('r', String(Date.now()));
+  frame.src=url.pathname+url.search;
+}
+async function saveCvText(){
+  CV_EDIT_OPEN=true;
+  const skills=[...document.querySelectorAll('.skill-edit')].map(el=>({group:el.dataset.group, items:linesOf(el.value)}));
+  const jobs=[];
+  document.querySelectorAll('.job-title').forEach(el=>{
+    jobs[+el.dataset.i]={title:el.value.trim(), bullets:[], stack:[]};
+  });
+  document.querySelectorAll('.job-bullet').forEach(el=>{
+    const job=jobs[+el.dataset.i];
+    if(!job) return;
+    job.bullets[+el.dataset.b]={text:el.value.trim(), section:el.dataset.section||''};
+  });
+  document.querySelectorAll('.job-stack').forEach(el=>{
+    const job=jobs[+el.dataset.i];
+    if(job) job.stack=linesOf(el.value);
+  });
+  jobs.forEach(job=>{ if(job) job.bullets=(job.bullets||[]).filter(Boolean); });
+  const education=[];
+  document.querySelectorAll('.edu-school').forEach(el=>{
+    const i=+el.dataset.i;
+    education[i]={school:el.value.trim(), degree:'', years:''};
+  });
+  document.querySelectorAll('.edu-degree').forEach(el=>{ if(education[+el.dataset.i]) education[+el.dataset.i].degree=el.value.trim(); });
+  document.querySelectorAll('.edu-years').forEach(el=>{ if(education[+el.dataset.i]) education[+el.dataset.i].years=el.value.trim(); });
+  const certs=document.getElementById('cvEditCerts');
+  const langs=document.getElementById('cvEditLang');
+  D=await api('/api/cv/text',{
+    slug:CUR,
+    title:document.getElementById('cvEditTitle').value.trim(),
+    summary:document.getElementById('cvEditSummary').value.trim(),
+    skills, jobs, education:education.filter(Boolean),
+    certifications:certs?linesOf(certs.value):null,
+    languages:langs?linesOf(langs.value):null
+  });
+  CLAIMS=JSON.parse(JSON.stringify(D.claims||{keywords:{},knockouts:{},highlights:{}}));
+  CLAIMS.keywords=CLAIMS.keywords||{}; CLAIMS.knockouts=CLAIMS.knockouts||{}; CLAIMS.highlights=CLAIMS.highlights||{};
+  await loadState(); render(); flash('Текст CV сохранён');
+}
+async function setTheme(id){await api('/api/meta',{slug:CUR,theme:id});D.theme=id;render();}
+async function setOutSkills(on){
+  D.out_skills=!!on;
+  await api('/api/meta',{slug:CUR,out_skills:D.out_skills});
+  render();
+}
+async function saveLetter(){
+  LETTER_EDIT_OPEN=true;
+  const text=document.getElementById('letter').value;
+  await api('/api/letter',{slug:CUR,text});
+  D.letter=text;
+  const fold=document.getElementById('letterFold');
+  if(fold) fold.open=true;
+  bumpFrame('letterFrame');
+  flash('Письмо сохранено');
+}
+async function draftLetter(){
+  const r=await api('/api/letter/draft',{slug:CUR});
+  D.letter=r.text;
+  const box=document.getElementById('letter');
+  if(box) box.value=r.text;
+  LETTER_EDIT_OPEN=true;
+  const fold=document.getElementById('letterFold');
+  if(fold) fold.open=true;
+  bumpFrame('letterFrame');
+  flash('Вариант ' + r.variant + ' сохранён — он уйдёт в Message');
+}
+async function saveAll(){
+  const textEl=document.getElementById('vacText');
+  const titleEl=document.getElementById('cvTitle');
+  const tagEl=document.getElementById('cvTagline');
+  const sumEl=document.getElementById('cvSummary');
+  const companyEl=document.getElementById('metaCompany');
+  const roleEl=document.getElementById('metaRole');
+  const keepAuto=(value, suggested, stored)=>((stored||'').trim()||(value||'').trim()!==(suggested||'').trim())?value:'';
+  if(titleEl) CLAIMS.title=keepAuto(titleEl.value, D.suggestions.title, (D.claims||{}).title);
+  if(tagEl) CLAIMS.tagline=keepAuto(tagEl.value, D.suggestions.tagline, (D.claims||{}).tagline);
+  if(sumEl) CLAIMS.summary_key=sumEl.value;
+  D=await api('/api/vacancy',{
+    slug:CUR,
+    text:textEl?textEl.value:(D.vacancy||''),
+    claims:CLAIMS,
+    company:companyEl?companyEl.value.trim():'',
+    role:roleEl?roleEl.value.trim():''
+  });
+  CLAIMS=JSON.parse(JSON.stringify(D.claims||{keywords:{},knockouts:{},highlights:{}}));
+  CLAIMS.keywords=CLAIMS.keywords||{}; CLAIMS.knockouts=CLAIMS.knockouts||{}; CLAIMS.highlights=CLAIMS.highlights||{};
+  await loadState(); render(); flash('Сохранено и пересчитано');
+}
+function printDoc(kind){
+  let url=(kind==='cv'?'/cv.html':'/letter.html')+'?slug='+encodeURIComponent(CUR)+'&theme='+D.theme;
+  if(kind==='cv' && D.out_skills) url+='&out_skills=1';
+  const w=window.open(url,'_blank'); if(w) w.addEventListener('load',()=>setTimeout(()=>w.print(),350));
+}
+async function checkFile(name){
+  const box=document.getElementById('checkOut'); box.innerHTML='<p class="sub">Проверяю…</p>';
+  try{
+    const r=await api('/api/checkfile',{slug:CUR,filename:name});
+    if(r.error){box.innerHTML='<p class="sub">'+esc(r.error)+'</p>';return;}
+    box.innerHTML='<div style="margin-top:12px">'+bar('Качество парсинга (худший парсер)',r.worst_score)+
+      r.views.map(v=>`<p class="sub" style="margin:10px 0 4px">${esc(v.extractor)} · ${v.parse_score}% · страниц ${v.pages||'?'} · слов ${v.words}</p>`+
+        (v.issues.length?v.issues.map(i=>`<div class="issue ${i.severity}">${esc(i.message)}${i.evidence?`<div class="ev">${esc(i.evidence)}</div>`:''}</div>`).join(''):'<p class="sub">Проблем не найдено.</p>')).join('')+'</div>';
+  }catch(e){box.innerHTML='<p class="sub">'+esc(e.message)+'</p>';}
+}
+/* ---------- данные для автозаполнения анкет ---------- */
+const APPLY_FIELDS=[
+  ['first_name','Имя'],['last_name','Фамилия'],['email','Email'],['phone','Телефон'],
+  ['city','Город'],['country','Страна'],['address','Адрес (если форма просит полный)','full'],
+  ['headline','Headline — строка под именем в анкете','full'],['linkedin','LinkedIn'],['website','Сайт / портфолио'],
+];
+async function openApply(){
+  const box=document.getElementById('modalBox');
+  box.innerHTML='<p class="sub">Загружаю…</p>'; document.getElementById('modal').classList.add('on');
+  const a=(await api('/api/apply-profile')).apply;
+  const opt=(list,val)=>list.map(([v,t])=>`<option value="${v}"${v===val?' selected':''}>${t}</option>`).join('');
+  box.innerHTML=`<h2 style="margin-top:0">Данные для отклика</h2>
+    <p class="sub" style="margin-top:-6px">Их подставляет плагин при автозаполнении анкеты. В CV они не попадают.
+      Ответы на вопросы конкретной вакансии («Are you based in…», да/нет) задаются в её блоке «Отсекающие условия».</p>
+    <div class="apply-grid">
+      ${APPLY_FIELDS.map(([k,l,w])=>`<div class="${w||''}"><label class="f">${l}</label>
+        <input type="text" class="grow" data-k="${k}" value="${esc(a[k]||'')}"></div>`).join('')}
+      <div class="full"><label class="f">Ожидаемая зарплата</label>
+        <div class="row" style="gap:8px">
+          <input type="text" data-k="salary_amount" value="${esc(a.salary_amount||'')}" placeholder="сумма, например 5500" style="flex:1">
+          <select data-k="salary_currency">${opt(['EUR','USD','PLN','GBP','CHF','NOK','CAD'].map(c=>[c,c]),a.salary_currency)}</select>
+          <select data-k="salary_period">${opt([['month','в месяц'],['year','в год']],a.salary_period)}</select>
+          <select data-k="salary_type">${opt([['gross','gross (до налогов)'],['net','net (на руки)']],a.salary_type)}</select>
+        </div>
+        <p class="sub" style="margin:4px 0 0">Эту сумму плагин ставит в поле зарплаты, если оно есть на анкете. «В год» на вопросе «в месяц» делится на 12. Валюта рядом выбирается сама. Свой ответ в условиях конкретной вакансии важнее этой цифры.</p></div>
+      <div><label class="f">Уровень английского (CEFR)</label>
+        <select data-k="english_level" style="width:100%">${opt([['','как в CV'],['A2','A2'],['B1','B1'],['B2','B2'],['C1','C1'],['C2','C2 / native']],a.english_level||'')}</select>
+        <p class="sub" style="margin:4px 0 0">В CV сейчас: ${esc((STATE.profile.languages||[]).join('; ')||'—')}. По этому уровню плагин сверяет требования к английскому.</p></div>
+      <div><label class="f">Notice period</label>
+        <input type="text" class="grow" data-k="notice_period" value="${esc(a.notice_period||'')}" placeholder="например: 1 month"></div>
+      <div><label class="f">Available from</label>
+        <input type="text" class="grow" data-k="available_from" value="${esc(a.available_from||'')}" placeholder="Today">
+        <p class="sub" style="margin:4px 0 0">Это и Location (город + страна) подставляются в такие поля на всех анкетах.</p></div>
+    </div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end">
+      <button onclick="closeModal()">Отмена</button><button class="primary" onclick="saveApply()">Сохранить</button></div>`;
+}
+async function saveApply(){
+  const apply={}; document.querySelectorAll('#modalBox [data-k]').forEach(el=>apply[el.dataset.k]=el.value.trim());
+  await api('/api/apply-profile',{apply}); closeModal();
+}
+
+function openChecker(){
+  document.getElementById('modalBox').innerHTML=`<h2 style="margin-top:0">CV-чекер</h2>
+    <p class="sub">Любой PDF или DOCX. Покажу, что из него вытащит парсер и что стоит починить.</p>
+    <input type="file" id="cvFile" accept=".pdf,.docx" style="margin:14px 0">
+    <div id="checkerOut"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button onclick="closeModal()">Закрыть</button>
+      <button class="primary" onclick="runChecker()">Проверить</button></div>`;
+  document.getElementById('modal').classList.add('on');
+}
+async function runChecker(){
+  const f=document.getElementById('cvFile').files[0];
+  const box=document.getElementById('checkerOut');
+  if(!f){box.innerHTML='<p class="sub">Выбери файл</p>';return;}
+  box.innerHTML='<p class="sub">Читаю…</p>';
+  const b64=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.readAsDataURL(f);});
+  try{
+    const r=await api('/api/checkcv',{filename:f.name,data_b64:b64});
+    box.innerHTML=bar('Качество парсинга (худший парсер)',r.worst_score)+r.views.map(v=>
+      `<p class="sub" style="margin:12px 0 4px">${esc(v.extractor)} · ${v.parse_score}% · страниц ${v.pages||'?'} · слов ${v.words}</p>`+
+      (v.issues.length?v.issues.map(i=>`<div class="issue ${i.severity}">${esc(i.message)}${i.evidence?`<div class="ev">${esc(i.evidence)}</div>`:''}${i.fix?`<div class="ev">→ ${esc(i.fix)}</div>`:''}</div>`).join('')
+       :'<p class="sub">Проблем не найдено.</p>')).join('');
+  }catch(e){box.innerHTML='<p class="sub">'+esc(e.message)+'</p>';}
+}
+
+async function showBaseline(){
+  const box=document.getElementById('modalBox'); box.innerHTML='<p class="sub">Разбираю…</p>';
+  document.getElementById('modal').classList.add('on');
+  const r=await api('/api/baseline');
+  box.innerHTML='<h2 style="margin-top:0">Разбор исходного CV</h2>'+r.reports.map(rep=>{
+    if(rep.error) return `<p class="sub">${esc(rep.file)}: ${esc(rep.error)}</p>`;
+    return `<h3 style="margin:16px 0 6px;font-size:14px">${esc(rep.file)}</h3>`+bar('Качество парсинга (худший)',rep.worst_score)+
+      rep.views.map(v=>`<p class="sub" style="margin:12px 0 4px">${esc(v.extractor)} · ${v.parse_score}% · страниц ${v.pages} · слов ${v.words}</p>`+
+        v.issues.map(i=>`<div class="issue ${i.severity}">${esc(i.message)}${i.evidence?`<div class="ev">${esc(i.evidence)}</div>`:''}${i.fix?`<div class="ev">→ ${esc(i.fix)}</div>`:''}</div>`).join('')).join('');
+  }).join('')+'<div class="row" style="justify-content:flex-end;margin-top:16px"><button onclick="closeModal()">Закрыть</button></div>';
+}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+
+/* открытие конкретного треда по ссылке: localhost:8765/#slug — так расширение
+   ведёт прямо на только что снятую вакансию */
+function fromHash(){
+  const slug=decodeURIComponent((location.hash||'').replace(/^#/,'')).trim().split('/')[0];
+  return slug||null;
+}
+/* #slug/conditions — плагин ведёт сразу к условиям вакансии, чтобы ответить на открытые */
+function toSection(){
+  const part=decodeURIComponent((location.hash||'').replace(/^#/,'')).split('/')[1];
+  const el=part&&document.getElementById(part);
+  if(!el) return;
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+  el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),1600);
+}
+window.addEventListener('hashchange',async()=>{
+  const s=fromHash();
+  if(s==='base'){ if(CUR!=='__base__') await openBaseCv(); return; }
+  if(s&&s!==CUR) await openThread(s);
+  toSection();
+});
+const threadSearch=document.getElementById('threadSearch');
+if(threadSearch){
+  threadSearch.addEventListener('input',()=>{
+    THREAD_FILTER=threadSearch.value||'';
+    paintThreads();
+  });
+}
+(async()=>{
+  await loadState();
+  const s=fromHash();
+  if(s==='base' || !s) await openBaseCv();
+  else { await openThread(s); toSection(); }
+})();
+</script>
+<script src="/static/consent.js"></script>
+<script src="/static/auth-chrome.js"></script>
+</body>
+</html>

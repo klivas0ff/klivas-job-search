@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="sand">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Региональные требования — KLIVAS</title>
+<link rel="stylesheet" href="/static/ds.css">
+<style>
+.wrap{max-width:960px;margin:0 auto;padding:0 var(--page-pad-x) 80px}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:var(--header-h);padding:var(--page-pad-top) 0;margin-bottom:28px}
+.paper{background:var(--paper-solid);border:1px solid var(--line);border-radius:22px;padding:28px 26px;overflow:auto}
+h1{margin:0 0 8px;font-size:var(--fs-title)}
+.muted{color:var(--muted);font-size:13px;margin-bottom:18px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:11px}
+</style>
+</head>
+<body class="ds-page">
+<div class="wrap">
+  <div class="top">
+    <a class="brand-home" href="/" aria-label="KLIVAS"><img class="brand-mark" src="/static/brand-mark.svg?v=6" width="36" height="36" alt=""><span class="brand-word">LIVAS</span></a>
+    <div class="themes" id="themes"></div>
+  </div>
+  <article class="paper">
+    <h1>Матрица privacy / cookies по регионам</h1>
+    <p class="muted">Операционная выжимка для продукта (2026). Не заменяет counsel. Принцип KLIVAS: строим под самый строгий применимый стандарт (EU opt-in для non-essential), а для US добавляем opt-out/GPC/DNS-ссылки.</p>
+    <table>
+      <thead>
+        <tr><th>Регион</th><th>Ключевой закон</th><th>Cookies / trackers</th><th>Права субъекта</th><th>Как закрыто в KLIVAS</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>EU / EEA</td>
+          <td>GDPR + ePrivacy 5(3)</td>
+          <td>Prior consent для non-essential; reject ≈ accept</td>
+          <td>Access, erase, portability, objection, DPA complaint</td>
+          <td>Self-hosted notice; necessary без consent; /account export+delete; privacy policy</td>
+        </tr>
+        <tr>
+          <td>UK</td>
+          <td>UK GDPR + PECR</td>
+          <td>Как EU; узкие statistical exemptions</td>
+          <td>Аналогично GDPR</td>
+          <td>Тот же CMP/notice; analytics off by default</td>
+        </tr>
+        <tr>
+          <td>Switzerland</td>
+          <td>nFADP</td>
+          <td>Transparency + consent для non-essential на практике</td>
+          <td>Access/delete</td>
+          <td>Те же механики + прозрачная политика</td>
+        </tr>
+        <tr>
+          <td>California</td>
+          <td>CCPA/CPRA</td>
+          <td>Opt-out sale/share; GPC обязателен; notice at collection</td>
+          <td>Know, delete, correct, limit sensitive PI</td>
+          <td>/privacy notice; /account DNS+GPC hook; no ad pixels MVP</td>
+        </tr>
+        <tr>
+          <td>Colorado</td>
+          <td>CPA</td>
+          <td>Opt-out targeted ads; universal opt-out</td>
+          <td>Access, delete, correct</td>
+          <td>GPC + account rights</td>
+        </tr>
+        <tr>
+          <td>Connecticut</td>
+          <td>CTDPA</td>
+          <td>Universal opt-out; sensitive data consent</td>
+          <td>Access, delete, correct, portability</td>
+          <td>GPC + minimize sensitive CV fields</td>
+        </tr>
+        <tr>
+          <td>Virginia</td>
+          <td>VCDPA</td>
+          <td>Opt-out sale/targeted ads</td>
+          <td>Access, delete, correct, portability</td>
+          <td>/account</td>
+        </tr>
+        <tr>
+          <td>Texas</td>
+          <td>TDPSA</td>
+          <td>Opt-out; agent via browser signal</td>
+          <td>Consumer rights + appeal</td>
+          <td>GPC + account</td>
+        </tr>
+        <tr>
+          <td>Utah</td>
+          <td>UCPA</td>
+          <td>Opt-out sale/targeted</td>
+          <td>Access, delete (уже)</td>
+          <td>/account</td>
+        </tr>
+        <tr>
+          <td>Montana / Oregon / Delaware / NJ / MD / MN / …</td>
+          <td>State privacy acts 2024–2026</td>
+          <td>Обычно opt-out + GPC/UOOМ</td>
+          <td>Стандартный набор consumer rights</td>
+          <td>Единый строгий EU-first UI покрывает baseline; DNS+GPC для US</td>
+        </tr>
+        <tr>
+          <td>Canada</td>
+          <td>PIPEDA / provincial</td>
+          <td>Meaningful consent для tracking</td>
+          <td>Access, correction</td>
+          <td>Notice + optional categories off</td>
+        </tr>
+        <tr>
+          <td>Brazil</td>
+          <td>LGPD</td>
+          <td>Legal basis + transparency</td>
+          <td>Access, delete, portability</td>
+          <td>Те же endpoints прав</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="muted" style="margin-top:18px">GPC: если браузер присылает Sec-GPC: 1, сервер записывает consent action <span class="tag">gpc_opt_out</span> и выключает analytics/marketing. Sale/share в MVP не ведётся.</p>
+    <p><a href="/privacy">← Политика</a> · <a href="/">Хаб</a></p>
+  </article>
+</div>
+<script src="/static/themes.js"></script>
+<script src="/static/consent.js"></script>
+<script>if(window.JobThemes){JobThemes.applyTheme("hub");JobThemes.paintSwitcher(document.getElementById("themes"),"hub");}</script>
+</body>
+</html>

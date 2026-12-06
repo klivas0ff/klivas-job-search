@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="sand">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вакансии</title>
+<link rel="stylesheet" href="/static/ds.css">
+<style>
+  :root, [data-theme="graphite"] {
+    --bg:#0b0c0f; --paper:#14161c; --ink:#f5f5f7; --muted:#a1a1a6; --line:#2c2c2e;
+    --accent:#2997ff; --accent-ink:#fff; --row:#1c1c1e; --li:#182230; --section:#1a1d24;
+    --star:#f3d48a; --danger:#ff453a; --ok-bg:#12301f; --soft:#22242b;
+  }
+  [data-theme="porcelain"] {
+    --bg:#f5f5f7; --paper:#ffffff; --ink:#1d1d1f; --muted:#6e6e73; --line:#d2d2d7;
+    --accent:#0071e3; --accent-ink:#fff; --row:#fbfbfd; --li:#eef5ff; --section:#1d1d1f;
+    --star:#f3d48a; --danger:#d70015; --ok-bg:#e8f8ef; --soft:#ececf0;
+  }
+  [data-theme="sand"] {
+    --bg:#f7f1ea; --paper:#fffaf4; --ink:#2b2118; --muted:#7a6a5c; --line:#e5d6c6;
+    --accent:#c45c26; --accent-ink:#fff; --row:#fff7ef; --li:#f3ebe2; --section:#2b2118;
+    --star:#f3d48a; --danger:#b42318; --ok-bg:#edf7ef; --soft:#efe4d8;
+  }
+  [data-theme="moss"] {
+    --bg:#eef3ea; --paper:#ffffff; --ink:#1f2a1c; --muted:#5f6d5a; --line:#d5e0cf;
+    --accent:#3f6f4a; --accent-ink:#fff; --row:#f7faf5; --li:#e7efe3; --section:#1f2a1c;
+    --star:#f3d48a; --danger:#b42318; --ok-bg:#e7f3ea; --soft:#e4ecdf;
+  }
+  * { box-sizing: border-box; }
+  body { color:var(--ink); font:15px/1.45 var(--font, -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif); }
+  main { max-width:var(--page-max,1440px); margin:0 auto; padding:0 var(--page-pad-x,24px) 72px; width:100%; box-sizing:border-box; }
+  .sheet {
+    position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:stretch; justify-content:flex-end; z-index:40;
+  }
+  .sheet.on { display:flex; }
+  .sheet .panel {
+    width:min(420px,100%); background:var(--paper); color:var(--ink); border-left:1px solid var(--line);
+    padding:20px; overflow:auto; box-shadow:-8px 0 24px rgba(0,0,0,.2);
+  }
+  .sheet label.f { display:block; font-size:12px; color:var(--muted); margin:12px 0 4px; }
+  .sheet select, .sheet input[type="number"], .sheet input[type="search"], .sheet input[type="text"] {
+    width:70%; max-width:100%; min-height:40px; border:1px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink);
+    padding:0 12px; font:inherit; text-align:left;
+  }
+  .sheet select:focus, .sheet input:focus, .sheet .ds-select-btn:focus {
+    outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  .sheet .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+  .tools select, .tools input[type="search"], .tools .ds-select-btn {
+    appearance:none; -webkit-appearance:none; text-align:left;
+  }
+  .tools select, .tools .ds-select-wrap { padding-right:0; }
+  .tools .ds-select-btn { width:100%; min-height:40px; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; }
+  .tab, button.tab {
+    border:1px solid var(--line); background:var(--paper-solid,#fff); color:var(--ink); text-decoration:none;
+    padding:0 14px; min-height:40px; border-radius:12px; font:inherit; cursor:pointer;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .tab.on { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  .tab-n { font-weight:700; font-variant-numeric:tabular-nums; opacity:.92; }
+  .view-primary, .view-secondary { display:flex; gap:8px; flex-wrap:wrap; }
+  .view-secondary { margin-top:8px; opacity:.92; }
+  h1, h1.ds-display { font-size:clamp(28px,4vw,40px); line-height:1.05; margin:0 0 28px; letter-spacing:-0.04em; }
+  .sub { color:var(--muted); margin:0 0 16px; font-size:14px; }
+  .note, .counts { display:none !important; }
+  .tools { display:flex; flex-direction:column; gap:10px; margin:0 0 16px; }
+  .tools-q {
+    width:100%; min-height:44px; border:1px solid var(--line); background:var(--paper-solid,#fff);
+    color:var(--ink); font:inherit; padding:0 14px; border-radius:12px;
+  }
+  .tools-q:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent); }
+  .tools-row { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; }
+  .tool-field { display:flex; flex-direction:column; gap:4px; min-width:140px; flex:1 1 140px; max-width:220px; }
+  .tool-field.grow { flex:2 1 220px; max-width:none; }
+  .tool-label { font-size:11px; font-weight:650; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+  .tools .tab, .tools select, .tools .ds-select-btn, .tools .ds-input {
+    border:1px solid var(--line); background:var(--paper-solid,#fff); color:var(--ink); font:inherit;
+    padding:0 12px; margin:0; min-height:40px; border-radius:12px; width:100%;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .tools .tab { width:auto; flex:0 1 auto; min-width:0; }
+  .tools .toggles { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-left:auto; }
+  .tools .ds-select-wrap { width:100%; }
+  #source, #status { min-width:0; }
+  .acts { white-space:nowrap; width:108px; }
+  .star, .mark, .keep-btn, .drop-btn {
+    width:40px; height:40px; border:1px solid var(--line); background:var(--paper); color:var(--ink);
+    font-size:20px; line-height:1; cursor:pointer; border-radius:10px;
+  }
+  .star.on { background:var(--star); border-color:var(--star); color:#1c1915; }
+  .mark.on, .keep-btn.on { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  .drop-btn.on { background:var(--danger); color:#fff; border-color:var(--danger); }
+  tr.starred td { background:color-mix(in srgb, var(--star) 22%, var(--paper)); }
+  tr.seen td { background:var(--soft); }
+  tr.keep td { background:var(--ok-bg); }
+  tr.guide td { background:var(--paper); }
+  .fold { display:inline-block; margin-top:6px; border:0; background:transparent; color:var(--accent); font:inherit; font-weight:650; cursor:pointer; padding:0; }
+  .guide textarea { width:100%; min-height:96px; font:inherit; padding:12px; border:1px solid var(--line); background:var(--paper); color:var(--ink); border-radius:12px; }
+  .guide .shot { display:inline-block; margin-top:8px; }
+  .guide img { display:block; max-width:100%; max-height:280px; margin-top:8px; }
+  .tag { color:var(--muted); font-size:13px; margin-left:8px; }
+  table { width:100%; border-collapse:collapse; background:var(--paper); border-radius:16px; overflow:hidden; }
+  th, td { text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--line); }
+  th { font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+  tr.li td { background:var(--li); }
+  tr.section td { background:var(--section); color:var(--accent-ink); font-size:12px; letter-spacing:.04em; text-transform:uppercase; }
+  a { color:var(--accent); }
+  details.bucket { background:var(--paper); border:1px solid var(--line); margin:0 0 8px; border-radius:14px; overflow:hidden; }
+  details.bucket > summary { cursor:pointer; padding:10px 12px; font-weight:650; display:flex; justify-content:space-between; gap:12px; }
+  details.letter > summary { background:var(--accent); color:var(--accent-ink); }
+  details.land { margin:8px 12px; }
+  details.bucket table { margin:0; border-radius:0; }
+  summary::-webkit-details-marker { display:none; }
+  .count { font-weight:500; color:var(--muted); }
+  details.letter > summary .count { color:color-mix(in srgb, var(--accent-ink) 80%, transparent); }
+  .pill { display:inline-block; border:1px solid var(--line); padding:1px 6px; font-size:12px; margin-right:4px; border-radius:999px; }
+  .bad { color:var(--danger); border-color:color-mix(in srgb, var(--danger) 35%, var(--line)); }
+  .warn { color:#ff9f0a; border-color:color-mix(in srgb, #ff9f0a 35%, var(--line)); }
+  th[data-sort] { cursor: pointer; }
+  .badge-new, .badge-remote, .badge-place { display:inline-block; margin-left:8px; padding:2px 8px; border-radius:999px; background:var(--accent); color:var(--accent-ink); font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; vertical-align:middle; }
+  .badge-hybrid { background:#7a4b00; color:#fff; }
+  .badge-onsite { background:var(--muted); color:var(--bg); }
+  .place-cell { color:var(--muted); font-size:13px; white-space:nowrap; }
+  tr.fresh td { background:color-mix(in srgb, var(--accent) 10%, var(--paper)); }
+  .zero { color:var(--muted); }
+  .more summary { list-style:none; cursor:pointer; color:var(--muted); font-size:13px; margin:0 0 10px; }
+</style>
+</head>
+<body class="ds-page">
+<main>
+  <div class="topbar">
+    <div class="topbar-left">
+      <a class="brand-home" href="/" title="На главную" aria-label="KLIVAS">
+        <img class="brand-mark" src="/static/brand-mark.svg?v=6" width="36" height="36" alt="">
+        <span class="brand-word">LIVAS</span>
+      </a>
+    </div>
+    <div class="topbar-right">
+      <div class="themes" id="themes" aria-label="Тема"></div>
+    </div>
+  </div>
+  <h1 class="ds-display">Вакансии</h1>
+  <p class="note" id="note" hidden>/*NOTE*/</p>
+  <div class="counts" id="counts" hidden></div>
+  <div id="views-wrap">
+    <nav class="tabs view-primary" id="views"></nav>
+  </div>
+  <div class="tools">
+    <input id="q" class="tools-q" type="search" placeholder="Роль, страна, слово, компания" aria-label="Поиск">
+    <div class="tools-row" id="tools-filters">
+      <label class="tool-field" id="source-wrap">
+        <span class="tool-label" id="source-label">Агрегатор</span>
+        <select id="source" class="ds-select" data-ds="1" data-placeholder="Все" aria-label="Агрегатор"></select>
+      </label>
+      <label class="tool-field" id="mode-wrap">
+        <span class="tool-label">Формат</span>
+        <select id="mode" class="ds-select" data-ds="1" data-placeholder="Все" aria-label="Формат">
+          <option value="">Все</option>
+          <option value="remote">Remote</option>
+          <option value="hybrid">Hybrid</option>
+          <option value="onsite">On-site</option>
+          <option value="unknown">Не указан</option>
+        </select>
+      </label>
+      <label class="tool-field" id="country-wrap">
+        <span class="tool-label">Страна</span>
+        <select id="country" class="ds-select" data-ds="1" data-placeholder="Все" aria-label="Страна"></select>
+      </label>
+      <label class="tool-field" id="status-wrap">
+        <span class="tool-label">Статус</span>
+        <select id="status" class="ds-select" data-ds="1" data-placeholder="Все" aria-label="Статус"></select>
+      </label>
+      <div class="toggles">
+        <button class="tab" id="hide-done" type="button">Показать отмеченные</button>
+        <button class="tab" id="hide-applied" type="button">Показать отклики</button>
+        <button class="tab" id="expand-all" type="button">Развернуть ▾</button>
+        <button class="tab" id="hide-sites" type="button" hidden>Скрыть удалённые</button>
+      </div>
+    </div>
+  </div>
+  <div id="board"></div>
+</main>
+<script src="/static/ds-select.js"></script>
+<script src="/static/themes.js"></script>
+<script>
+const DATA = /*DATA*/;
+const VIEWS_PRIMARY = [
+  ["jobs", "Агрегаторы"],
+  ["ats", "ATS boards"]
+];
+const VIEWS = VIEWS_PRIMARY;
+const RANK = {remote:0, hybrid:1, onsite:2, unknown:3};
+const STATUS = {
+  readable: ["ok", "читается"],
+  verified_zero: ["zero", "пусто на первой странице"],
+  blocked: ["bad", "нет доступа"],
+  login_required: ["bad", "нужен вход"],
+  site_unavailable: ["bad", "сайт не открылся"],
+  not_found: ["bad", "страница не найдена"],
+  timeout: ["warn", "таймаут"],
+  unverified: ["warn", "список не увидели"],
+  partial_coverage: ["warn", "проверена только первая страница"],
+  qa_found: ["ok", "QA есть"],
+  no_qa: ["zero", "QA на странице нет"],
+  no_open_roles: ["zero", "открытых ролей нет"],
+  no_career_page: ["warn", "страница карьеры не открылась"],
+  unreachable: ["bad", "сайт не открылся"]
+};
+let view = "jobs";
+let hideDone = localStorage.getItem("scout-hide-done") !== "0";
+const dismissed = new Set(JSON.parse(localStorage.getItem("scout-dismissed") || "[]"));
+const dismissedCompanies = new Set(JSON.parse(localStorage.getItem("scout-dismissed-companies") || "[]"));
+const starred = new Set(JSON.parse(localStorage.getItem("scout-starred") || "[]"));
+const q = document.getElementById("q");
+const modeBox = document.getElementById("mode");
+const countryBox = document.getElementById("country");
+const sourceBox = document.getElementById("source");
+const statusBox = document.getElementById("status");
+const sourceWrap = document.getElementById("source-wrap");
+const modeWrap = document.getElementById("mode-wrap");
+const countryWrap = document.getElementById("country-wrap");
+const statusWrap = document.getElementById("status-wrap");
+const hideDoneButton = document.getElementById("hide-done");
+const hideAppliedButton = document.getElementById("hide-applied");
+let hideApplied = localStorage.getItem("scout-hide-applied") !== "0";
+const expandButton = document.getElementById("expand-all");
+let expandAll = localStorage.getItem("scout-expand-all") === "1";
+const hideSitesButton = document.getElementById("hide-sites");
+let hideSites = localStorage.getItem("scout-hide-sites") !== "0";
+let triage = {};
+let triageReady = false;
+const openGuides = new Set();
+let saveTimer = 0;
+let marksSyncTimer = 0;
+function saveMarks() {
+  localStorage.setItem("scout-dismissed", JSON.stringify([...dismissed]));
+  localStorage.setItem("scout-dismissed-companies", JSON.stringify([...dismissedCompanies]));
+  localStorage.setItem("scout-starred", JSON.stringify([...starred]));
+  clearTimeout(marksSyncTimer);
+  marksSyncTimer = setTimeout(syncMarksToServer, 400);
+}
+function syncMarksToServer() {
+  fetch("/api/board-marks", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      dismissed_urls: [...dismissed],
+      dismissed_companies: [...dismissedCompanies],
+      starred_urls: [...starred],
+      reason: "dismissed",
+    }),
+  }).catch(() => {});
+}
+function applyServerMarks(payload) {
+  if (!payload) return false;
+  let changed = false;
+  for (const url of payload.dismissed_urls || []) {
+    if (url && !dismissed.has(url)) { dismissed.add(url); changed = true; }
+  }
+  for (const key of payload.dismissed_companies || []) {
+    if (key && !dismissedCompanies.has(key)) { dismissedCompanies.add(key); changed = true; }
+  }
+  for (const url of payload.starred_urls || []) {
+    if (url && !starred.has(url)) { starred.add(url); changed = true; }
+  }
+  return changed;
+}
+function pill(status) {
+  const pair = STATUS[status] || ["warn", status || "не проверено"];
+  return `<span class="pill ${pair[0]}">${pair[1]}</span>`;
+}
+function statusLabel(code) {
+  return (STATUS[code] || ["warn", code || "не проверено"])[1];
+}
+function statusList() {
+  if (view === "companies") return DATA.companies;
+  if (view === "review") return DATA.review;
+  if (view === "sources") return DATA.sources;
+  return [];
+}
+function fillStatus() {
+  const counts = new Map();
+  for (const row of statusList()) counts.set(row.status || "", (counts.get(row.status || "") || 0) + 1);
+  const keep = statusBox.value;
+  const options = [...counts.keys()].sort((a, b) => statusLabel(a).localeCompare(statusLabel(b), "ru"));
+  statusBox.innerHTML = `<option value="">Все</option>` + options.map(code => `<option value="${esc(code)}">${esc(statusLabel(code))} · ${counts.get(code)}</option>`).join("");
+  if ([...statusBox.options].some(option => option.value === keep)) statusBox.value = keep;
+}
+function firmKey(name) {
+  let key = String(name || "").toLowerCase()
+    .replace(/&amp;/g, " and ").replace(/&/g, " and ")
+    .replace(/\b(inc|llc|ltd|gmbh|corp|corporation|limited|plc|lp|sa|co)\b/g, " ")
+    .replace(/\b(remote|hybrid|onsite|on-site|fully remote|office|warsaw|poland|ukraine|kyiv|cyprus|limassol|eu|emea|worldwide)\b/g, " ")
+    .replace(/\b(technologies|technology|software|solutions|solution|systems|system|group|holding|holdings|labs|lab|studio|studios|interactive|company|companies|partners|partner|services|international|ventures|venture)\b/g, " ")
+    .replace(/[^a-z0-9]+/g, "");
+  const trails = ["technologies","technology","software","solutions","solution","systems","system","group","holdings","holding","studios","studio","interactive","services","international"];
+  for (const suffix of trails) {
+    if (key.endsWith(suffix) && key.length - suffix.length >= 4) {
+      key = key.slice(0, -suffix.length);
+      break;
+    }
+  }
+  return key;
+}
+function titleKey(title) {
+  return String(title || "").toLowerCase().replace(/&amp;/g, " ").replace(/[^a-z0-9+#]+/g, " ").trim().replace(/\s+/g, " ");
+}
+const TITLE_FILLER = new Set(["remote", "hybrid", "onsite", "full", "time", "part", "office", "work", "in", "the", "a", "and", "for", "fully"]);
+function titleTokens(title) {
+  return titleKey(title).split(" ").filter(token => token && !TITLE_FILLER.has(token));
+}
+function sameCompany(left, right) {
+  if (!left || !right) return false;
+  if (left === right) return true;
+  const short = left.length <= right.length ? left : right;
+  const long = left.length <= right.length ? right : left;
+  if (short.length < 4) return false;
+  if (long.startsWith(short) || long.includes(short)) return short.length / long.length >= 0.5;
+  return false;
+}
+function sameRole(jobTitle, appliedTitle) {
+  const job = titleKey(jobTitle);
+  const applied = titleKey(appliedTitle);
+  if (!job || !applied) return false;
+  const short = applied.length <= job.length ? applied : job;
+  const long = applied.length <= job.length ? job : applied;
+  if (long.startsWith(short + " ") && short.split(" ").length >= 3) return true;
+  const jobWords = titleTokens(jobTitle);
+  const appliedWords = titleTokens(appliedTitle);
+  if (!jobWords.length || !appliedWords.length || !appliedWords.every(token => jobWords.includes(token))) return false;
+  return appliedWords.length / jobWords.length >= 0.75;
+}
+function siteMark(url) {
+  return triage[url] || {name:"", seenAt:"", verdict:"", note:"", shot:"", updatedAt:""};
+}
+function putSite(url, name, patch, now) {
+  const prev = siteMark(url);
+  triage[url] = Object.assign({}, prev, patch, {name: name || prev.name || "", updatedAt: new Date().toISOString()});
+  localStorage.setItem("scout-source-triage", JSON.stringify(triage));
+  clearTimeout(saveTimer);
+  if (now) flushSites();
+  else saveTimer = setTimeout(flushSites, 350);
+}
+function flushSites() {
+  fetch("/api/source-triage", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({sites: triage})}).then(response => {
+    triageReady = response.ok;
+  }).catch(() => { triageReady = false; });
+}
+function mergeSites(fileSites, localSites) {
+  const urls = new Set([...Object.keys(fileSites || {}), ...Object.keys(localSites || {})]);
+  const merged = {};
+  for (const url of urls) {
+    const fileRow = fileSites[url];
+    const localRow = localSites[url];
+    if (!localRow) merged[url] = fileRow;
+    else if (!fileRow) merged[url] = localRow;
+    else merged[url] = (localRow.updatedAt || "") >= (fileRow.updatedAt || "") ? localRow : fileRow;
+  }
+  return merged;
+}
+async function loadTriage() {
+  let fileSites = {};
+  try {
+    const response = await fetch("source-triage.json", {cache:"no-store"});
+    if (response.ok) fileSites = ((await response.json()).sites) || {};
+  } catch (error) {}
+  let localSites = {};
+  try { localSites = JSON.parse(localStorage.getItem("scout-source-triage") || "{}"); } catch (error) {}
+  triage = mergeSites(fileSites, localSites);
+  localStorage.setItem("scout-source-triage", JSON.stringify(triage));
+  const localNewer = Object.keys(triage).some(url => (localSites[url] || {}).updatedAt && (localSites[url] || {}).updatedAt >= ((fileSites[url] || {}).updatedAt || ""));
+  if (localNewer) flushSites();
+  paint();
+}
+function shrinkShot(file) {
+  return createImageBitmap(file).then(image => {
+    const scale = Math.min(1, 1400 / image.width);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+    return new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.82));
+  });
+}
+function uploadShot(url, name, file) {
+  return shrinkShot(file).then(blob => new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.readAsDataURL(blob);
+  })).then(image => fetch("/api/source-triage-shot", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({url, name, image})
+  })).then(response => response.ok ? response.json() : null).then(payload => {
+    if (!payload || !payload.shot) return;
+    putSite(url, name, {shot: payload.shot, seenAt: siteMark(url).seenAt || new Date().toISOString()}, true);
+    openGuides.add(url);
+    paint();
+  });
+}
+function byStatus(rows) {
+  if (!statusBox.value) return rows;
+  return rows.filter(row => (row.status || "") === statusBox.value);
+}
+function jobRows() {
+  let rows = DATA.jobs;
+  if (view === "playtests") rows = DATA.playtests;
+  const seen = new Set();
+  const unique = [];
+  for (const row of rows) {
+    if (!row.url || seen.has(row.url)) continue;
+    seen.add(row.url);
+    unique.push(row);
+  }
+  return unique.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
+}
+const COUNTRIES = [
+  ["Австрия", ["austria", "österreich"]],
+  ["Албания", ["albania"]],
+  ["Бельгия", ["belgium"]],
+  ["Болгария", ["bulgaria"]],
+  ["Великобритания", ["united kingdom", "great britain", "england", "scotland", "wales", "uk"]],
+  ["Венгрия", ["hungary"]],
+  ["Германия", ["germany", "deutschland"]],
+  ["Греция", ["greece"]],
+  ["Грузия", ["georgia"]],
+  ["Дания", ["denmark"]],
+  ["Израиль", ["israel"]],
+  ["Ирландия", ["ireland"]],
+  ["Исландия", ["iceland"]],
+  ["Испания", ["spain"]],
+  ["Италия", ["italy"]],
+  ["Канада", ["canada"]],
+  ["Кипр", ["cyprus"]],
+  ["Латвия", ["latvia"]],
+  ["Литва", ["lithuania"]],
+  ["Люксембург", ["luxembourg"]],
+  ["Мальта", ["malta"]],
+  ["Нидерланды", ["netherlands", "holland"]],
+  ["Норвегия", ["norway", "norge", "oslo", "bergen", "trondheim"]],
+  ["ОАЭ", ["united arab emirates", "uae", "dubai", "abu dhabi", "дубай", "абу-даби"]],
+  ["Бахрейн", ["bahrain", "manama"]],
+  ["Катар", ["qatar", "doha", "доха"]],
+  ["Кувейт", ["kuwait"]],
+  ["Оман", ["oman", "muscat"]],
+  ["Саудовская Аравия", ["saudi arabia", "saudi", "riyadh", "jeddah", "эр-рияд"]],
+  ["Польша", ["poland", "warsaw", "варшава"]],
+  ["Португалия", ["portugal"]],
+  ["Румыния", ["romania"]],
+  ["Сербия", ["serbia"]],
+  ["Словакия", ["slovakia"]],
+  ["Словения", ["slovenia"]],
+  ["США", ["united states", "usa"]],
+  ["Украина", ["ukraine", "україна", "київ", "киев", "львів", "львов", "lviv", "дніпро", "днепр", "dnipro", "харків", "харьков", "одеса", "одесса"]],
+  ["Финляндия", ["finland"]],
+  ["Франция", ["france"]],
+  ["Хорватия", ["croatia"]],
+  ["Чехия", ["czech republic", "czechia", "czech"]],
+  ["Швейцария", ["switzerland"]],
+  ["Швеция", ["sweden"]],
+  ["Эстония", ["estonia"]]
+];
+const CODES = {at:"Австрия", be:"Бельгия", bg:"Болгария", gb:"Великобритания", uk:"Великобритания", hu:"Венгрия", de:"Германия", gr:"Греция", dk:"Дания", ie:"Ирландия", is:"Исландия", es:"Испания", it:"Италия", ca:"Канада", cy:"Кипр", lv:"Латвия", lt:"Литва", lu:"Люксембург", mt:"Мальта", nl:"Нидерланды", no:"Норвегия", pl:"Польша", pt:"Португалия", ro:"Румыния", rs:"Сербия", sk:"Словакия", si:"Словения", ua:"Украина", fi:"Финляндия", fr:"Франция", hr:"Хорватия", cz:"Чехия", ch:"Швейцария", se:"Швеция", ee:"Эстония", us:"США", il:"Израиль", ge:"Грузия"};
+function hasWord(text, word) {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp("(^|[^a-zа-яёіїєґ])" + escaped + "([^a-zа-яёіїєґ]|$)", "i").test(text);
+}
+function countryOf(job) {
+  const blob = `${job.location || ""} ${job.geo && job.geo !== "Remote" ? job.geo : ""}`.toLowerCase();
+  let best = "";
+  let bestLen = 0;
+  for (const [name, aliases] of COUNTRIES) {
+    for (const alias of aliases) {
+      if (alias.length > bestLen && hasWord(blob, alias)) { best = name; bestLen = alias.length; }
+    }
+  }
+  if (best) return best;
+  if (/,\s*(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b/i.test(job.location || "")) return "США";
+  const host = String(job.url || "").toLowerCase();
+  if (host.includes("reed.co.uk")) return "Великобритания";
+  if (host.includes("jobware.de")) return "Германия";
+  if (host.includes("meteojob.com")) return "Франция";
+  if (host.includes("skillshot.pl")) return "Польша";
+  if (host.includes("cypruswork.com")) return "Кипр";
+  if (host.includes("tvinna.is")) return "Исландия";
+  if (host.includes("dev.bg")) return "Болгария";
+  if (host.includes(".co.il")) return "Израиль";
+  if (/[\u0590-\u05ff]/.test(`${job.title || ""} ${job.location || ""}`)) return "Израиль";
+  const tokens = blob.split(/[^a-zа-яё]+/).filter(Boolean);
+  for (const token of tokens) if (CODES[token]) return CODES[token];
+  return "";
+}
+function pureRemote(job) {
+  if (countryOf(job)) return false;
+  const loc = String(job.location || "");
+  const marked = /remote|удал|віддален|anywhere|work from home/i.test(loc) || job.workplace === "remote" || job.geo === "Remote";
+  if (!marked) return false;
+  const leftover = loc.replace(/remote|удал[а-яёіїєґ]*|віддален[а-яёіїєґ]*|anywhere|work from home/ig, " ").replace(/[^a-zа-яёіїєґ]+/gi, " ").trim();
+  return !leftover;
+}
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[ch]));
+}
+function companyKey(name) {
+  return String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+function markedJobs() {
+  return (DATA.jobs || []).concat(DATA.playtests || []).concat(ATS_JOBS || []);
+}
+function isAggregatorJob(row) {
+  const src = ((row && row.sources) || []).join(" ").toLowerCase();
+  const url = String((row && row.url) || "").toLowerCase();
+  const firm = String((row && row.company) || "").toLowerCase();
+  return /^(xing|xing testers|reed|indeed)$/i.test(firm.trim());
+}
+function dismissedCompanyKeys() {
+  const keys = new Set([...dismissedCompanies]);
+  for (const row of markedJobs()) {
+    if (!dismissed.has(row.url)) continue;
+    if (isAggregatorJob(row)) continue;
+    const key = firmKey(row.company);
+    if (key) keys.add(key);
+  }
+  return keys;
+}
+function rememberDismissedCompany(company, reason) {
+  const key = firmKey(company);
+  if (!key || /^(xing|xingtesters|reed|indeed)$/.test(key)) return;
+  dismissedCompanies.add(key);
+  saveMarks();
+  fetch("/api/company-suppress", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({action: "add", company: company || key, reason: reason || "dismissed", purge: false}),
+  }).catch(() => {});
+  paint();
+}
+function hiddenByCompany(row, keys) {
+  if (isAggregatorJob(row)) return false;
+  const key = firmKey(row.company);
+  if (!key) return false;
+  if (keys.has(key)) return true;
+  for (const saved of keys) {
+    if (sameCompany(key, saved)) return true;
+  }
+  return false;
+}
+function hiddenJobCount() {
+  if (!hideDone) return 0;
+  const keys = dismissedCompanyKeys();
+  const seen = new Set();
+  let count = 0;
+  for (const row of markedJobs()) {
+    if (!row.url || seen.has(row.url) || starred.has(row.url)) continue;
+    if (dismissed.has(row.url) || hiddenByCompany(row, keys)) {
+      seen.add(row.url);
+      count += 1;
+    }
+  }
+  return count;
+}
+function whereCell(row) {
+  const place = row.location || countryOf(row) || "";
+  const wp = row.workplace || "unknown";
+  const mode = wp === "remote" ? "remote" : wp === "hybrid" ? "hybrid" : wp === "onsite" ? "on-site" : "не указан";
+  if (!place && mode === "не указан") return `<span class="badge-place">${esc(mode)}</span>`;
+  return `${mode ? esc(mode) : ""}${place ? `<div>${esc(place)}</div>` : ""}`;
+}
+function foundStamp(row) {
+  const at = Date.parse(row.foundAt || "");
+  if (!Number.isFinite(at)) return "";
+  const day = new Date(at);
+  return `${String(day.getDate()).padStart(2, "0")}.${String(day.getMonth() + 1).padStart(2, "0")}`;
+}
+function isToday(row) {
+  const at = Date.parse(row.foundAt || "");
+  if (!Number.isFinite(at)) return false;
+  const day = new Date(at);
+  const now = new Date();
+  return day.getFullYear() === now.getFullYear() && day.getMonth() === now.getMonth() && day.getDate() === now.getDate();
+}
+function newBadge(row) {
+  if (!isToday(row) && !freshJob(row)) return "";
+  const stamp = foundStamp(row);
+  return stamp ? `<span class="badge-new">NEW “${stamp}”</span>` : `<span class="badge-new">NEW</span>`;
+}
+function jobMarked(row, keys) {
+  return Boolean(row.applied) || dismissed.has(row.url) || hiddenByCompany(row, keys || dismissedCompanyKeys());
+}
+function jobLine(row) {
+  const linked = "";
+  const pin = starred.has(row.url) ? " starred" : "";
+  const fresh = freshJob(row) ? " fresh" : "";
+  const starOn = starred.has(row.url) ? " on" : "";
+  const doneOn = jobMarked(row) ? " on" : "";
+  const badge = newBadge(row);
+  return `<tr class="${(linked + pin + fresh).trim()}"><td class="acts"><button type="button" class="star${starOn}" data-act="star" data-url="${esc(row.url)}" aria-label="Интересно">★</button><button type="button" class="mark${doneOn}" data-act="done" data-url="${esc(row.url)}" aria-label="Не интересно">✓</button></td><td><a href="${esc(row.url)}" target="_blank" rel="noreferrer">${esc(row.title)}</a>${badge}</td><td>${esc(row.company)}</td><td>${whereCell(row)}</td><td>${esc((row.sources||[]).join(", "))}</td></tr>`;
+}
+const openKeys = new Set(["remote", "pins"]);
+function rememberOpen() {
+  for (const el of document.querySelectorAll("details[data-key]")) {
+    if (el.open) openKeys.add(el.dataset.key); else openKeys.delete(el.dataset.key);
+  }
+}
+let sortKey = localStorage.getItem("scout-sort-key") || "";
+let sortDir = localStorage.getItem("scout-sort-dir") === "desc" ? "desc" : "asc";
+function sortValue(row, key) {
+  if (key === "title") return row.title || "";
+  if (key === "company") return row.company || "";
+  if (key === "where") return `${row.workplace || ""} ${countryOf(row)} ${row.location || ""}`;
+  if (key === "source") return (row.sources || []).join(" ");
+  return "";
+}
+function jobTable(rows) {
+  const ordered = rows.slice().sort((a, b) => {
+    if (freshJob(a) !== freshJob(b)) return Number(freshJob(b)) - Number(freshJob(a));
+    if (!sortKey) {
+      const ra = RANK[a.workplace || "unknown"] ?? 3;
+      const rb = RANK[b.workplace || "unknown"] ?? 3;
+      if (ra !== rb) return ra - rb;
+      return 0;
+    }
+    const cmp = sortValue(a, sortKey).localeCompare(sortValue(b, sortKey), "ru", {sensitivity: "base"});
+    return sortDir === "desc" ? -cmp : cmp;
+  });
+  const arrow = (key) => sortKey === key ? (sortDir === "asc" ? " ↑" : " ↓") : "";
+  return `<table><thead><tr><th></th><th data-sort="title">Роль${arrow("title")}</th><th data-sort="company">Компания${arrow("company")}</th><th data-sort="where">Где${arrow("where")}</th><th data-sort="source">Агрегатор${arrow("source")}</th></tr></thead><tbody>${ordered.map(jobLine).join("")}</tbody></table>`;
+}
+function bucket(key, title, count, inner, force) {
+  const open = force || openKeys.has(key) ? " open" : "";
+  const kind = key === "pins" ? "letter" : key === "remote" || key === "none" ? "remote" : key.startsWith("letter:") ? "letter" : "land";
+  return `<details class="bucket ${kind}" data-key="${esc(key)}"${open}><summary><span>${esc(title)}</span><span class="count">${count}</span></summary>${inner}</details>`;
+}
+function groupedJobs(rows, force) {
+  const openAll = force || expandAll;
+  const today = rows.filter(isToday).sort((a, b) => Date.parse(b.foundAt || 0) - Date.parse(a.foundAt || 0));
+  const todayUrls = new Set(today.map(row => row.url));
+  const pins = rows.filter(row => starred.has(row.url) && !todayUrls.has(row.url));
+  const rest = rows.filter(row => !starred.has(row.url) && !todayUrls.has(row.url));
+  const fresh = rest.filter(freshJob);
+  const later = rest.filter(row => !freshJob(row));
+  const remote = [];
+  const none = [];
+  const unknownWp = [];
+  const byCountry = new Map();
+  for (const row of later) {
+    if ((row.workplace || "unknown") === "unknown") {
+      unknownWp.push(row);
+      continue;
+    }
+    const country = countryOf(row);
+    if (country) {
+      if (!byCountry.has(country)) byCountry.set(country, []);
+      byCountry.get(country).push(row);
+    } else if (pureRemote(row)) remote.push(row);
+    else none.push(row);
+  }
+  const letters = new Map();
+  for (const name of [...byCountry.keys()].sort((a, b) => a.localeCompare(b, "ru"))) {
+    const letter = name[0];
+    if (!letters.has(letter)) letters.set(letter, []);
+    letters.get(letter).push(name);
+  }
+  const parts = [];
+  if (today.length) parts.push(bucket("today", `Сегодня “${foundStamp(today[0])}”`, today.length, jobTable(today), true));
+  if (pins.length) parts.push(bucket("pins", "Интересные", pins.length, jobTable(pins), true));
+  if (fresh.length) parts.push(bucket("fresh", "Новые", fresh.length, jobTable(fresh), true));
+  if (remote.length) parts.push(bucket("remote", "Remote", remote.length, jobTable(remote), openAll));
+  for (const letter of [...letters.keys()].sort((a, b) => a.localeCompare(b, "ru"))) {
+    const names = letters.get(letter);
+    const jobs = names.reduce((sum, name) => sum + byCountry.get(name).length, 0);
+    const inner = names.map(name => bucket("land:" + name, name, byCountry.get(name).length, jobTable(byCountry.get(name)), openAll)).join("");
+    parts.push(bucket("letter:" + letter, letter, `${names.length} · ${jobs}`, inner, openAll));
+  }
+  if (none.length) parts.push(bucket("none", "Без страны", none.length, jobTable(none), openAll));
+  if (unknownWp.length) parts.push(bucket("unknown-wp", "Формат не указан", unknownWp.length, jobTable(unknownWp), openAll));
+  return parts.join("");
+}
+function reviewLine(row) {
+  const mark = siteMark(row.url);
+  const seen = mark.seenAt ? " seen" : "";
+  const keep = mark.verdict === "keep" ? " keep" : "";
+  const keepOn = mark.verdict === "keep" ? " on" : "";
+  const dropOn = mark.verdict === "drop" ? " on" : "";
+  const state = mark.verdict === "keep" ? `<span class="tag">есть вакансии</span>` : mark.seenAt ? `<span class="tag">смотрен</span>` : "";
+  const guide = openGuides.has(row.url) ? `<tr class="guide"><td></td><td colspan="3"><textarea data-act="note" data-url="${esc(row.url)}" data-name="${esc(row.name)}" placeholder="Как искать: какое поле, что вводить, что пропускать. Сюда же можно вставить скриншот.">${esc(mark.note)}</textarea><label class="shot">Скриншот <input data-act="shot" data-url="${esc(row.url)}" data-name="${esc(row.name)}" type="file" accept="image/*"></label>${mark.shot ? `<img src="${esc(mark.shot)}" alt="">` : ""}</td></tr>` : "";
+  return `<tr class="site${seen}${keep}"><td class="acts"><button type="button" class="keep-btn${keepOn}" data-act="keep" data-url="${esc(row.url)}" data-name="${esc(row.name)}" aria-label="Есть вакансии">✓</button><button type="button" class="drop-btn${dropOn}" data-act="drop" data-url="${esc(row.url)}" data-name="${esc(row.name)}" aria-label="Удалить навсегда">✕</button></td><td><a class="site-open" href="${esc(row.url)}" target="_blank" rel="noreferrer" data-act="seen" data-url="${esc(row.url)}" data-name="${esc(row.name)}">${esc(row.name)}</a>${state}<div><button type="button" class="fold" data-act="fold" data-url="${esc(row.url)}" data-name="${esc(row.name)}">${openGuides.has(row.url) ? "Свернуть" : "Как искать"}</button></div></td><td>${pill(row.status)}</td><td>${esc(row.detail || "")}</td></tr>${guide}`;
+}
+function freshJob(row) {
+  const at = Date.parse(row.foundAt || "");
+  return Number.isFinite(at) && Date.now() - at < 24 * 60 * 60 * 1000;
+}
+function paint() {
+  const needle = q.value.trim().toLowerCase();
+  const board = document.getElementById("board");
+  let rows = [];
+  if (view === "jobs" || view === "playtests") {
+    const keys = dismissedCompanyKeys();
+    rows = jobRows().filter(row => {
+      if (!needle) return true;
+      const country = countryOf(row);
+      const blob = `${row.title} ${row.company} ${row.location} ${row.geo || ""} ${country} ${(row.sources||[]).join(" ")}`.toLowerCase();
+      return blob.includes(needle);
+    });
+    if (sourceBox.value) rows = rows.filter(row => (row.sources || []).includes(sourceBox.value));
+    if (modeBox.value) rows = rows.filter(row => (row.workplace || "unknown") === modeBox.value);
+    if (countryBox && countryBox.value) rows = rows.filter(row => countryOf(row) === countryBox.value);
+    if (hideDone) {
+      rows = rows.filter(row => starred.has(row.url) || !jobMarked(row, keys));
+    }
+    board.dataset.applied = "0";
+    if (hideApplied) {
+      const hiddenApplied = rows.filter(row => row.applied && !starred.has(row.url));
+      board.dataset.applied = String(hiddenApplied.length);
+      rows = rows.filter(row => starred.has(row.url) || !row.applied);
+    }
+    board.innerHTML = !(DATA.jobs || []).length ? EMPTY_HTML : groupedJobs(rows, needle.length > 0 || !!(countryBox && countryBox.value) || expandAll);
+  } else if (view === "ats") {
+    const keys = dismissedCompanyKeys();
+    let pool = ATS_JOBS.slice();
+    if (sourceBox.value) pool = pool.filter(row => row.ats === sourceBox.value);
+    if (modeBox.value) pool = pool.filter(row => (row.workplace || "unknown") === modeBox.value);
+    if (countryBox && countryBox.value) pool = pool.filter(row => countryOf(row) === countryBox.value);
+    if (needle) pool = pool.filter(row => {
+      const country = countryOf(row);
+      return `${row.title} ${row.company} ${row.location || ""} ${row.geo || ""} ${country} ${row.ats || ""}`.toLowerCase().includes(needle);
+    });
+    if (hideDone) {
+      pool = pool.filter(row => starred.has(row.url) || !jobMarked(row, keys));
+    }
+    board.dataset.applied = "0";
+    if (hideApplied) {
+      const hiddenApplied = pool.filter(row => row.applied && !starred.has(row.url));
+      board.dataset.applied = String(hiddenApplied.length);
+      pool = pool.filter(row => starred.has(row.url) || !row.applied);
+    }
+    rows = pool;
+    const body = rows.length
+      ? `<table><thead><tr><th></th><th>Роль</th><th>Компания</th><th>Место</th><th>ATS</th></tr></thead><tbody>${rows.map(atsLine).join("")}</tbody></table>`
+      : (ATS_JOBS.length ? `<p class="zero">Нет ATS-вакансий под фильтр.</p>` : EMPTY_HTML);
+    board.innerHTML = body;
+  } else if (view === "companies") {
+    rows = byStatus(DATA.companies.filter(row => `${row.name} ${row.domain} ${row.status}`.toLowerCase().includes(needle)));
+    rows.sort((a, b) => (b.qa||0) - (a.qa||0) || a.name.localeCompare(b.name));
+    board.innerHTML = `<table><thead><tr><th>Компания</th><th>Статус</th><th>QA</th><th>Карьера</th></tr></thead><tbody>${rows.map(row => `<tr><td>${row.name}<div>${row.domain}</div></td><td>${pill(row.status)}</td><td>${row.qa || 0}</td><td>${row.career_url ? `<a href="${row.career_url}" target="_blank" rel="noreferrer">открыть</a>` : ""}</td></tr>`).join("")}</tbody></table>`;
+  } else if (view === "review") {
+    const pool = byStatus(DATA.review.filter(row => `${row.name} ${row.status} ${row.detail||""}`.toLowerCase().includes(needle)));
+    const droppedCount = pool.filter(row => siteMark(row.url).verdict === "drop").length;
+    const keptCount = pool.filter(row => siteMark(row.url).verdict === "keep").length;
+    const unseenCount = pool.filter(row => siteMark(row.url).verdict !== "drop" && !siteMark(row.url).seenAt).length;
+    rows = pool.filter(row => {
+      const mark = siteMark(row.url);
+      if (hideSites && mark.verdict === "drop") return false;
+      return true;
+    });
+    board.innerHTML = `<table><thead><tr><th></th><th>Что</th><th>Статус</th><th>Почему</th></tr></thead><tbody>${rows.map(reviewLine).join("")}</tbody></table>`;
+    board.dataset.progress = `Не смотрел ${unseenCount}. С вакансиями ${keptCount}. Удалено ${droppedCount}. `;
+  } else {
+    rows = byStatus(DATA.sources.filter(row => `${row.name} ${row.category} ${row.status} ${(row.countries||[]).join(" ")}`.toLowerCase().includes(needle)));
+    board.innerHTML = `<table><thead><tr><th>Агрегатор</th><th>Статус</th><th>QA</th><th>Раздел</th></tr></thead><tbody>${rows.map(row => { const shot = siteMark(row.url).shot; return `<tr><td><a href="${esc(row.url)}" target="_blank" rel="noreferrer">${esc(row.name)}</a>${shot ? `<div><img src="${esc(shot)}" alt="" style="display:block;max-width:320px;margin-top:8px;border:1px solid var(--line)"></div>` : ""}</td><td>${pill(row.status)}</td><td>${row.qa || 0}</td><td>${esc(row.category)}</td></tr>`; }).join("")}</tbody></table>`;
+  }
+  paintTabs();
+  const hidden = hiddenJobCount();
+  const hiddenNote = hidden && (view === "jobs" || view === "playtests" || view === "ats") ? `Скрыто отмеченных ${hidden}. ` : "";
+  const progress = view === "review" ? (board.dataset.progress || "") : "";
+  const appliedNote = (view === "jobs" || view === "playtests" || view === "ats") && Number(board.dataset.applied || 0) ? `Скрыто откликов ${board.dataset.applied}. ` : "";
+  const note = document.getElementById("note");
+  if (note) note.dataset.screen = String(rows.length);
+  syncHide();
+}
+let ATS_JOBS = [];
+const EMPTY_HTML = `<p class="zero">Пока ничего нет. Запустите поиск: <code>python3 -m claude_scout.runner.run_ats --seeds seeds/ats_boards.json</code>, затем обновите страницу.</p>`;
+const ATS_LABELS = [
+  ["all", "Все"],
+  ["greenhouse", "Greenhouse"],
+  ["ashby", "Ashby"],
+  ["lever", "Lever"],
+  ["workable", "Workable"],
+  ["bamboohr", "BambooHR"],
+  ["smartrecruiters", "SmartRecruiters"],
+  ["teamtailor", "Teamtailor"],
+  ["personio", "Personio"],
+  ["recruitee", "Recruitee"],
+  ["softgarden", "Softgarden"],
+  ["elevato", "Elevato"],
+  ["pinpoint", "Pinpoint"],
+  ["join", "Join"],
+  ["breezy", "Breezy"]
+];
+function tabCount(id) {
+  if (id === "jobs") return openJobs.length;
+  if (id === "ats") return ATS_JOBS.length;
+  if (id === "playtests") return (DATA.playtests || []).length;
+  if (id === "companies") return DATA.companies.filter(row => row.qa).length;
+  if (id === "review") return (DATA.review || []).length;
+  if (id === "sources") return DATA.sources.length;
+  return 0;
+}
+function tabHtml(id, label) {
+  return `<button class="tab${id===view?" on":""}" data-view="${id}">${label}<span class="tab-n">${tabCount(id)}</span></button>`;
+}
+function paintTabs() {
+  document.getElementById("views").innerHTML = VIEWS_PRIMARY.map(([id, label]) => tabHtml(id, label)).join("");
+}
+function onViewClick(event) {
+  const button = event.target.closest("button");
+  const next = button && button.dataset.view;
+  if (!next) return;
+  view = next;
+  for (const node of document.querySelectorAll("#views .tab")) node.classList.toggle("on", node.dataset.view === view);
+  fillStatus();
+  fillSourceOptions();
+  fillCountryOptions();
+  rememberOpen();
+  paint();
+}
+document.getElementById("views").onclick = onViewClick;
+if (window.JobThemes) JobThemes.paintSwitcher(document.getElementById("themes"), "vacancies");
+if (window.DsSelect) {
+  DsSelect.enhanceAll(document);
+  ["source", "mode", "status"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const obs = new MutationObserver(() => DsSelect.enhance(el));
+    obs.observe(el, { childList: true });
+  });
+}
+function atsLine(row) {
+  const place = row.location || row.geo || "";
+  const mode = row.workplace || "";
+  let badge = "";
+  if (mode === "remote") badge = `<span class="badge-remote">remote</span>`;
+  else if (mode === "hybrid") badge = `<span class="badge-hybrid">hybrid</span>`;
+  else if (mode === "onsite") badge = `<span class="badge-onsite">onsite</span>`;
+  const geo = row.geo && row.geo !== place ? ` · ${esc(row.geo)}` : "";
+  const doneOn = jobMarked(row) ? " on" : "";
+  const starOn = starred.has(row.url) ? " on" : "";
+  const pin = starred.has(row.url) ? " pin" : "";
+  return `<tr class="${pin.trim()}"><td class="acts"><button type="button" class="star${starOn}" data-act="star" data-url="${esc(row.url)}" aria-label="Интересно">★</button><button type="button" class="mark${doneOn}" data-act="done" data-url="${esc(row.url)}" aria-label="Не интересно">✓</button></td><td><a href="${esc(row.url)}" target="_blank" rel="noreferrer">${esc(row.title)}</a></td><td>${esc(row.company || "")}</td><td><span class="place-cell">${esc(place)}${geo}</span>${badge}</td><td>${esc(row.ats || "")}</td></tr>`;
+}
+q.oninput = () => { rememberOpen(); paint(); };
+function jobView() {
+  return view === "jobs" || view === "playtests" || view === "ats";
+}
+function syncHide() {
+  const showJobFilters = jobView();
+  const showStatus = view === "sources" || view === "companies" || view === "review";
+  if (sourceWrap) sourceWrap.style.display = showJobFilters ? "" : "none";
+  if (modeWrap) modeWrap.style.display = showJobFilters ? "" : "none";
+  if (countryWrap) countryWrap.style.display = showJobFilters || view === "ats" ? "" : "none";
+  if (statusWrap) statusWrap.style.display = showStatus ? "" : "none";
+  hideDoneButton.style.display = showJobFilters ? "" : "none";
+  hideAppliedButton.style.display = showJobFilters ? "" : "none";
+  hideDoneButton.textContent = hideDone ? "Показать отмеченные" : "Скрыть отмеченные";
+  hideDoneButton.classList.toggle("on", !hideDone);
+  hideAppliedButton.textContent = hideApplied ? "Показать отклики" : "Скрыть отклики";
+  hideAppliedButton.classList.toggle("on", !hideApplied);
+  expandButton.style.display = showJobFilters ? "" : "none";
+  expandButton.textContent = expandAll ? "Свернуть ▴" : "Развернуть ▾";
+  expandButton.classList.toggle("on", expandAll);
+  hideSitesButton.style.display = view === "review" ? "" : "none";
+  hideSitesButton.textContent = hideSites ? "Показать удалённые" : "Скрыть удалённые";
+  hideSitesButton.classList.toggle("on", !hideSites);
+}
+function applyExpandAll() {
+  if (!expandAll) {
+    openKeys.clear();
+    openKeys.add("pins");
+    openKeys.add("fresh");
+  }
+  for (const el of document.querySelectorAll("details[data-key]")) {
+    el.open = expandAll || el.dataset.key === "pins" || el.dataset.key === "fresh";
+  }
+}
+hideDoneButton.onclick = () => {
+  hideDone = !hideDone;
+  localStorage.setItem("scout-hide-done", hideDone ? "1" : "0");
+  syncHide();
+  paint();
+};
+hideAppliedButton.onclick = () => {
+  hideApplied = !hideApplied;
+  localStorage.setItem("scout-hide-applied", hideApplied ? "1" : "0");
+  syncHide();
+  paint();
+};
+expandButton.onclick = () => {
+  expandAll = !expandAll;
+  localStorage.setItem("scout-expand-all", expandAll ? "1" : "0");
+  applyExpandAll();
+  syncHide();
+};
+sourceBox.onchange = () => { rememberOpen(); paint(); };
+statusBox.onchange = () => paint();
+modeBox.onchange = () => { rememberOpen(); paint(); };
+if (countryBox) countryBox.onchange = () => { rememberOpen(); paint(); };
+hideSitesButton.onclick = () => {
+  hideSites = !hideSites;
+  localStorage.setItem("scout-hide-sites", hideSites ? "1" : "0");
+  syncHide();
+  paint();
+};
+document.getElementById("board").addEventListener("input", (event) => {
+  const field = event.target;
+  if (field.dataset.act !== "note") return;
+  putSite(field.dataset.url, field.dataset.name || "", {note: field.value, seenAt: siteMark(field.dataset.url).seenAt || new Date().toISOString()});
+});
+document.getElementById("board").addEventListener("change", (event) => {
+  const field = event.target;
+  if (field.dataset.act !== "shot" || !field.files[0]) return;
+  uploadShot(field.dataset.url, field.dataset.name || "", field.files[0]);
+});
+document.getElementById("board").addEventListener("paste", (event) => {
+  const field = event.target;
+  if (field.dataset.act !== "note" || !event.clipboardData) return;
+  const image = [...event.clipboardData.items].find(item => item.type.startsWith("image/"));
+  if (!image) return;
+  event.preventDefault();
+  uploadShot(field.dataset.url, field.dataset.name || "", image.getAsFile());
+});
+modeBox.onchange = () => { rememberOpen(); paint(); };
+document.getElementById("board").onclick = (event) => {
+  const head = event.target.closest("[data-sort]");
+  if (head) {
+    const key = head.dataset.sort;
+    if (sortKey === key) sortDir = sortDir === "asc" ? "desc" : "asc";
+    else { sortKey = key; sortDir = "asc"; }
+    localStorage.setItem("scout-sort-key", sortKey);
+    localStorage.setItem("scout-sort-dir", sortDir);
+    paint();
+    return;
+  }
+  const button = event.target.closest("[data-act]");
+  if (!button) return;
+  const url = button.dataset.url;
+  const act = button.dataset.act;
+  if (act === "note" || act === "shot") return;
+  if (act === "seen" || act === "keep" || act === "drop" || act === "fold") {
+    const name = button.dataset.name || "";
+    if (act === "fold") {
+      if (openGuides.has(url)) openGuides.delete(url);
+      else openGuides.add(url);
+      if (!siteMark(url).seenAt) putSite(url, name, {seenAt: new Date().toISOString()}, true);
+      paint();
+      const field = [...document.querySelectorAll("textarea[data-act=note]")].find(node => node.dataset.url === url);
+      if (field) field.focus();
+      return;
+    }
+    if (act === "seen") {
+      putSite(url, name, {seenAt: new Date().toISOString()}, true);
+      const line = button.closest("tr");
+      if (line) line.classList.add("seen");
+      return;
+    }
+    const current = siteMark(url).verdict;
+    const verdict = current === act ? "" : act;
+    putSite(url, name, {verdict, seenAt: siteMark(url).seenAt || new Date().toISOString()}, true);
+    paint();
+    return;
+  }
+  if (button.dataset.act === "star") {
+    if (starred.has(url)) starred.delete(url);
+    else { starred.add(url); dismissed.delete(url); }
+  } else if (dismissed.has(url)) {
+    dismissed.delete(url);
+  } else {
+    dismissed.add(url);
+    starred.delete(url);
+    const row = markedJobs().find(item => item.url === url);
+    if (row) rememberDismissedCompany(row.company, "dismissed");
+  }
+  saveMarks();
+  rememberOpen();
+  paint();
+};
+const ATS_SOURCE_RE = /^(greenhouse|ashby|lever|workable|bamboohr|smartrecruiters|teamtailor|personio|recruitee|softgarden|elevato|pinpoint|join|breezy|workday)\b/i;
+const COMPANY_SOURCE_BLOCK = /^(wargaming|playtech|supercell|kindred group|twin harbour|gr8 tech|smoking gun|leo ?vegas|flosum|simple life|dripify|paysend|physitrack|testronic)\b/i;
+function isAggregatorSource(name) {
+  const key = String(name || "").trim();
+  const low = key.toLowerCase();
+  if (!key) return false;
+  if (ATS_SOURCE_RE.test(key) || /ashby|greenhouse|workable|bamboohr:|smartrecruiters:|teamtailor:|join:/i.test(key)) return false;
+  if (COMPANY_SOURCE_BLOCK.test(key)) return false;
+  if (/^(fair-|ab-|reverse)/i.test(low)) return false;
+  return true;
+}
+const sourceCounts = new Map();
+for (const job of DATA.jobs) for (const source of job.sources || []) {
+  if (!isAggregatorSource(source)) continue;
+  sourceCounts.set(source, (sourceCounts.get(source) || 0) + 1);
+}
+function fillSourceOptions() {
+  const label = document.getElementById("source-label");
+  const names = new Map(ATS_LABELS);
+  let options;
+  if (view === "ats") {
+    const atsCounts = new Map();
+    for (const job of ATS_JOBS) if (job.ats) atsCounts.set(job.ats, (atsCounts.get(job.ats) || 0) + 1);
+    options = [...atsCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([key, n]) => [key, `${names.get(key) || key} · ${n}`]);
+    if (label) label.textContent = "ATS";
+    sourceBox.setAttribute("aria-label", "ATS");
+  } else {
+    options = [...sourceCounts.keys()].sort((a, b) => a.localeCompare(b)).map(name => [name, `${name} · ${sourceCounts.get(name)}`]);
+    if (label) label.textContent = "Агрегатор";
+    sourceBox.setAttribute("aria-label", "Агрегатор");
+  }
+  sourceBox.innerHTML = `<option value="">Все</option>` + options.map(([value, text]) => `<option value="${esc(value)}">${esc(text)}</option>`).join("");
+  sourceBox.value = "";
+  if (sourceBox._dsBtn && window.DsSelect) sourceBox._dsBtn.textContent = DsSelect.labelFor(sourceBox);
+}
+fillSourceOptions();
+function fillCountryOptions() {
+  if (!countryBox) return;
+  let pool = DATA.jobs || [];
+  if (view === "ats") pool = ATS_JOBS || [];
+  else if (view === "jobs" || view === "playtests") pool = jobRows();
+  const counts = new Map();
+  for (const job of pool) {
+    const name = countryOf(job);
+    if (!name) continue;
+    counts.set(name, (counts.get(name) || 0) + 1);
+  }
+  const keep = countryBox.value;
+  const names = [...counts.keys()].sort((a, b) => a.localeCompare(b, "ru"));
+  countryBox.innerHTML = `<option value="">Все</option>` + names.map(name =>
+    `<option value="${esc(name)}">${esc(name)} · ${counts.get(name)}</option>`
+  ).join("");
+  if ([...countryBox.options].some(option => option.value === keep)) countryBox.value = keep;
+  else countryBox.value = "";
+  if (countryBox._dsBtn && window.DsSelect) countryBox._dsBtn.textContent = DsSelect.labelFor(countryBox);
+}
+fillCountryOptions();
+const counts = document.getElementById("counts");
+const openJobs = DATA.jobs.filter(job => !job.applied);
+fillStatus();
+syncHide();
+const noteBoot = document.getElementById("note");
+if (noteBoot) noteBoot.dataset.base = noteBoot.textContent || "";
+paint();
+loadTriage();
+let APPLIED_CACHE = [];
+function markAppliedEverywhere(applications) {
+  const apps = applications || APPLIED_CACHE || [];
+  APPLIED_CACHE = apps;
+  let changed = false;
+  const stamp = (row) => {
+    const matched = apps.some(app => sameCompany(firmKey(row.company), firmKey(app.company)));
+    if (Boolean(row.applied) !== matched) {
+      row.applied = matched;
+      changed = true;
+    }
+  };
+  for (const job of DATA.jobs || []) stamp(job);
+  for (const job of ATS_JOBS || []) stamp(job);
+  return changed;
+}
+fetch("v3-jobs.json").then(response => response.ok ? response.json() : null).then(payload => {
+  ATS_JOBS = (payload && payload.jobs) || [];
+  markAppliedEverywhere(APPLIED_CACHE);
+  paintTabs();
+  if (view === "ats") fillSourceOptions();
+  fillCountryOptions();
+  if (view === "ats") paint();
+}).catch(() => {});
+fetch("/api/applied").then(response => response.ok ? response.json() : null).then(payload => {
+  if (!payload) return;
+  if (markAppliedEverywhere(payload.applications || [])) paint();
+}).catch(() => {});
+fetch("/api/board-marks").then(response => response.ok ? response.json() : null).then(payload => {
+  const changed = applyServerMarks(payload);
+  if (changed) {
+    localStorage.setItem("scout-dismissed", JSON.stringify([...dismissed]));
+    localStorage.setItem("scout-dismissed-companies", JSON.stringify([...dismissedCompanies]));
+    localStorage.setItem("scout-starred", JSON.stringify([...starred]));
+    paint();
+  }
+  if ([...dismissed].length || [...dismissedCompanies].length || [...starred].length) {
+    syncMarksToServer();
+  }
+}).catch(() => {});
+fetch("/api/company-suppress").then(response => response.ok ? response.json() : null).then(payload => {
+  if (!payload || !payload.companies) return;
+  let changed = false;
+  for (const key of Object.keys(payload.companies)) {
+    if (!dismissedCompanies.has(key)) {
+      dismissedCompanies.add(key);
+      changed = true;
+    }
+  }
+  const keys = dismissedCompanyKeys();
+  for (const row of markedJobs()) {
+    if (!row.url || dismissed.has(row.url) || starred.has(row.url)) continue;
+    if (hiddenByCompany(row, keys) || row.applied) {
+      dismissed.add(row.url);
+      changed = true;
+    }
+  }
+  if (changed) {
+    saveMarks();
+    paint();
+  }
+}).catch(() => {});
+fetch("/api/closed-urls").then(response => response.ok ? response.json() : null).then(payload => {
+  if (!payload || !payload.urls) return;
+  let changed = false;
+  for (const row of Object.values(payload.urls)) {
+    const url = row && row.url;
+    if (!url || dismissed.has(url)) continue;
+    dismissed.add(url);
+    changed = true;
+  }
+  if (changed) {
+    saveMarks();
+    paint();
+  }
+}).catch(() => {});
+</script>
+</body>
+</html>

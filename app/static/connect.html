@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="sand">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Подключить расширение — KLIVAS</title>
+<link rel="stylesheet" href="/static/ds.css">
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:0 var(--page-pad-x) 80px}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:var(--header-h);padding:var(--page-pad-top) 0;margin-bottom:28px}
+.paper{background:var(--paper-solid);border:1px solid var(--line);border-radius:22px;padding:28px 26px;text-align:center}
+.code{font-size:32px;letter-spacing:.2em;font-weight:700;margin:18px 0}
+.muted{color:var(--muted)}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--accent);color:#fff;padding:0 18px;font:inherit;cursor:pointer}
+</style>
+</head>
+<body class="ds-page">
+<div class="wrap">
+  <div class="top">
+    <a class="brand-home" href="/" aria-label="KLIVAS"><img class="brand-mark" src="/static/brand-mark.svg?v=6" width="36" height="36" alt=""><span class="brand-word">LIVAS</span></a>
+    <div class="themes" id="themes"></div>
+  </div>
+  <div class="paper">
+    <h1 class="ds-title">Подключить расширение</h1>
+    <p class="muted">Откройте popup расширения → «Подключить» → введите код. Код действует 10 минут.</p>
+    <div class="code" id="code">····</div>
+    <button type="button" id="gen">Получить код</button>
+    <p class="muted" id="msg"></p>
+  </div>
+</div>
+<script src="/static/themes.js"></script>
+<script>
+(function(){
+  if(window.JobThemes){JobThemes.applyTheme("hub");JobThemes.paintSwitcher(document.getElementById("themes"),"hub");}
+  fetch("/api/auth/me").then(r=>r.json()).then(function(me){
+    if(!me.auth_enabled){document.getElementById("msg").textContent="Auth выключен — расширение работает с localhost без pairing.";return;}
+    if(!me.user){location.replace("/login?next=/connect");}
+  });
+  document.getElementById("gen").onclick=function(){
+    fetch("/api/v1/ext/pair/start",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(r=>r.json()).then(function(j){
+      if(j.error){document.getElementById("msg").textContent=j.error;return;}
+      document.getElementById("code").textContent=j.code;
+      document.getElementById("msg").textContent="Введите код в расширении.";
+    });
+  };
+})();
+</script>
+</body>
+</html>

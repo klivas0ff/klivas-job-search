@@ -1,0 +1,45 @@
+{
+ "source": "job-search docs only (RESEARCH-SCOUT.md, RESEARCH-ATS.md, AB-ROUND4-RETRO.md); data/ not read",
+ "boards": [
+  {
+   "platform": "greenhouse",
+   "slug": "nuvolar"
+  },
+  {
+   "platform": "lever",
+   "slug": "larian"
+  },
+  {
+   "platform": "ashby",
+   "slug": "voodoo"
+  },
+  {
+   "platform": "ashby",
+   "slug": "moonactive"
+  },
+  {
+   "platform": "ashby",
+   "slug": "gismart"
+  },
+  {
+   "platform": "workable",
+   "slug": "pepperstone"
+  },
+  {
+   "platform": "workable",
+   "slug": "payabl"
+  },
+  {
+   "platform": "workable",
+   "slug": "testronic"
+  },
+  {
+   "platform": "workable",
+   "slug": "flosum"
+  },
+  {
+   "platform": "ashby",
+   "slug": "hyperhug"
+  }
+ ]
+}

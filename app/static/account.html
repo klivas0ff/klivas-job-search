@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="sand">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аккаунт — KLIVAS</title>
+<link rel="stylesheet" href="/static/ds.css">
+<style>
+.wrap{max-width:720px;margin:0 auto;padding:0 var(--page-pad-x) 80px}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:var(--header-h);padding:var(--page-pad-top) 0;margin-bottom:28px}
+.paper{background:var(--paper-solid);border:1px solid var(--line);border-radius:22px;padding:28px 26px}
+h1{margin:0 0 6px;font-size:var(--fs-title)}
+.muted{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+button,.btn{min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--paper-solid);padding:0 14px;font:inherit;cursor:pointer;text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+button.danger{border-color:color-mix(in srgb,#b42318 50%,var(--line));color:#b42318}
+.msg{margin-top:12px;font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body class="ds-page">
+<div class="wrap">
+  <div class="top">
+    <a class="brand-home" href="/" aria-label="KLIVAS"><img class="brand-mark" src="/static/brand-mark.svg?v=6" width="36" height="36" alt=""><span class="brand-word">LIVAS</span></a>
+    <div id="auth-slot" class="themes"></div>
+  </div>
+  <div class="paper">
+    <h1>Аккаунт</h1>
+    <p class="muted" id="who">Загрузка…</p>
+    <div class="row">
+      <a class="btn" href="/connect">Подключить расширение</a>
+      <a class="btn" href="/api/account/export">Экспорт данных (ZIP)</a>
+      <button type="button" id="claim">Забрать локальные данные</button>
+      <button type="button" id="logout-all">Выйти везде</button>
+      <button type="button" class="danger" id="delete">Удалить аккаунт</button>
+    </div>
+    <p><a href="#" id="dns">Do Not Sell or Share My Personal Information</a> · <a href="#" id="cookies">Cookies</a> · <a href="/privacy">Privacy</a> · <a href="/legal/regions">Regions</a></p>
+    <p class="msg" id="msg"></p>
+  </div>
+</div>
+<script src="/static/themes.js"></script>
+<script src="/static/consent.js"></script>
+<script src="/static/auth-chrome.js"></script>
+<script>
+(function(){
+  if(window.JobThemes){JobThemes.applyTheme("hub");}
+  var csrf="";
+  function note(t){document.getElementById("msg").textContent=t;}
+  fetch("/api/auth/me").then(r=>r.json()).then(function(me){
+    if(!me.auth_enabled){location.replace("/");return;}
+    if(!me.user){location.replace("/login?next=/account");return;}
+    csrf=me.csrf||"";
+    document.getElementById("who").textContent=(me.user.name||"")+" · "+(me.user.email||"");
+  });
+  document.getElementById("cookies").onclick=function(e){e.preventDefault();KlivasConsent&&KlivasConsent.open();};
+  document.getElementById("dns").onclick=function(e){
+    e.preventDefault();
+    fetch("/api/consent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"dns_opt_out",categories:{necessary:true,preferences:true,analytics:false,marketing:false},region:"US"})})
+      .then(function(){note("Opt-out sale/share/targeted advertising записан. В MVP рекламы нет.");});
+  };
+  document.getElementById("logout-all").onclick=function(){
+    fetch("/api/account/logout-all",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":csrf},body:JSON.stringify({csrf:csrf})})
+      .then(function(){location.href="/";});
+  };
+  document.getElementById("claim").onclick=function(){
+    fetch("/api/account/claim",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":csrf},body:JSON.stringify({csrf:csrf})})
+      .then(r=>r.json()).then(function(j){note(j.error||(j.already?"Уже заклеймлено":"Локальные данные привязаны"));});
+  };
+  document.getElementById("delete").onclick=function(){
+    if(!confirm("Удалить аккаунт и данные пользователя? Это необратимо в рабочей копии.")) return;
+    if(!confirm("Точно удалить?")) return;
+    fetch("/api/account/delete",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":csrf},body:JSON.stringify({csrf:csrf})})
+      .then(r=>r.json()).then(function(j){note(j.error||"Аккаунт удалён"); if(!j.error) setTimeout(function(){location.href="/";},800);});
+  };
+})();
+</script>
+</body>
+</html>

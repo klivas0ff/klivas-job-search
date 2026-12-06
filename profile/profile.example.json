@@ -1,0 +1,14 @@
+{
+  "full_name": "Alex Example",
+  "email": "alex.example@example.com",
+  "phone": "+48 000 000 000",
+  "linkedin": "https://www.linkedin.com/in/example",
+  "location": "Warsaw, Poland",
+  "title": "Senior Automation QA / QA Lead",
+  "seniority": ["senior", "lead"],
+  "years_experience": 8,
+  "work_preference": ["remote", "hybrid"],
+  "languages": ["English"],
+  "skills": ["Playwright", "Selenium", "API testing", "CI", "Test strategy"],
+  "notes": "Synthetic fixture for public installs. Replace with your profile locally; never commit real PII."
+}

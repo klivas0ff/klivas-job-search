@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ревью вердиктов ATS</title>
+<style>
+:root{--bg:#fff;--fg:#17212b;--mut:#5d6975;--line:#dde3ea;--card:#f6f8fa;--a:#0a66c2;--ok:#1a7f37;--bad:#c0392b;--uns:#9a6700}
+@media (prefers-color-scheme:dark){:root{--bg:#14181d;--fg:#e8edf2;--mut:#9aa6b2;--line:#2c343d;--card:#1c2229;--a:#70b5f9;--ok:#4cc46a;--bad:#ff7b6b;--uns:#e3b341}}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;z-index:2}
+h1{font-size:17px;margin:0 0 8px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+main{padding:8px 16px 40px;max-width:1100px;margin:0 auto}
+.row{display:grid;grid-template-columns:1fr 300px;gap:14px;border-bottom:1px solid var(--line);padding:12px 0}
+@media(max-width:720px){.row{grid-template-columns:1fr}}
+a{color:var(--a);font-weight:600}
+.meta,.why{color:var(--mut);overflow-wrap:anywhere}
+.why{margin-top:4px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 8px;margin-right:6px;font-size:12px}
+.btns button{margin:0 4px 6px 0;cursor:pointer}
+.btns button[aria-pressed=true][data-m=ok]{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.btns button[aria-pressed=true][data-m=wrong]{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.btns button[aria-pressed=true][data-m=unsure]{background:var(--uns);border-color:var(--uns);color:var(--bg)}
+.btns input{width:100%;box-sizing:border-box}
+#state{color:var(--mut)}
+</style>
+<header>
+  <h1>Ревью вердиктов по вкладке ATS</h1>
+  <div class="bar">
+    <select id="verdict"><option value="">Все вердикты</option><option value="OK">Подходит</option><option value="CHECK">Под вопросом</option><option value="NOTEXT">Нет полного текста</option><option value="NO">На отсев</option></select>
+    <select id="code"><option value="">Все причины</option></select>
+    <select id="mark"><option value="">Все отметки</option><option value="none">Без отметки</option><option value="ok">Верно</option><option value="wrong">Неверно</option><option value="unsure">Сомневаюсь</option></select>
+    <input id="q" placeholder="Поиск: роль, компания, страна">
+    <span id="state"></span>
+  </div>
+</header>
+<main id="list"></main>
+<script>
+const NAMES={OK:"Подходит",CHECK:"Под вопросом",NOTEXT:"Нет текста",NO:"На отсев"};
+let rows=[],marks={},shown=100;
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+async function save(url){
+  const m=marks[url]||{mark:"",comment:""};
+  try{
+    const r=await fetch("/api/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url,mark:m.mark,comment:m.comment})});
+    if(!r.ok)throw new Error(r.status);
+    status("Сохранено");
+  }catch(e){status("Не сохранилось ("+e.message+"). Проверьте, что сервер запущен.")}
+}
+function status(extra){
+  const c={ok:0,wrong:0,unsure:0};
+  Object.values(marks).forEach(m=>{if(c[m.mark]!==undefined)c[m.mark]++});
+  $("state").textContent=`Верно ${c.ok} · неверно ${c.wrong} · сомневаюсь ${c.unsure}${extra?" · "+extra:""}`;
+}
+function filtered(){
+  const v=$("verdict").value,code=$("code").value,mk=$("mark").value,q=$("q").value.toLowerCase();
+  return rows.filter(r=>{
+    const m=(marks[r.url]||{}).mark||"";
+    return (!v||r.verdict===v)&&(!code||r.code===code)&&(!mk||(mk==="none"?!m:m===mk))&&(!q||(r.title+" "+r.company+" "+r.place).toLowerCase().includes(q));
+  });
+}
+function render(){
+  const list=$("list"),f=filtered();
+  list.replaceChildren(el("p","meta",`Найдено строк: ${f.length}. «Верно» значит, что мой вердикт правильный.`));
+  for(const r of f.slice(0,shown)){
+    const row=el("div","row"),left=el("div"),right=el("div","btns");
+    const a=el("a","",r.title);if(/^https?:/.test(r.url)){a.href=r.url;a.target="_blank";a.rel="noopener"}
+    const meta=el("div","meta");
+    meta.append(el("span","tag",NAMES[r.verdict]||r.verdict),document.createTextNode([r.company,r.place,r.live==="gone"?"снята":""].filter(Boolean).join(" · ")));
+    left.append(a,meta,el("div","why",r.why));
+    const m=()=>marks[r.url]||(marks[r.url]={mark:"",comment:""});
+    for(const [key,label] of [["ok","✓ Верно"],["wrong","✗ Неверно"],["unsure","? Сомневаюсь"]]){
+      const b=el("button","",label);b.dataset.m=key;
+      b.setAttribute("aria-pressed",String((marks[r.url]||{}).mark===key));
+      b.onclick=()=>{const x=m();x.mark=x.mark===key?"":key;right.querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed",String(o.dataset.m===x.mark)));save(r.url)};
+      right.append(b);
+    }
+    const c=el("input");c.placeholder="Комментарий: почему";c.value=(marks[r.url]||{}).comment||"";
+    c.onchange=()=>{m().comment=c.value;save(r.url)};
+    right.append(c);row.append(left,right);list.append(row);
+  }
+  if(f.length>shown){const more=el("button","",`Показать ещё (${f.length-shown})`);more.onclick=()=>{shown+=100;render()};list.append(more)}
+}
+fetch("/api/review").then(r=>r.json()).then(d=>{
+  rows=d.rows;marks=d.marks;
+  const counts={};rows.forEach(r=>counts[r.code]=(counts[r.code]||0)+1);
+  Object.entries(counts).sort((a,b)=>b[1]-a[1]).forEach(([k,n])=>{const o=el("option","",`${k} (${n})`);o.value=k;$("code").append(o)});
+  const order={OK:0,CHECK:1,NOTEXT:2,NO:3};rows.sort((a,b)=>order[a.verdict]-order[b.verdict]||a.why.localeCompare(b.why));
+  for(const id of ["verdict","code","mark","q"])$(id).addEventListener("input",()=>{shown=100;render()});
+  status();render();
+}).catch(e=>{$("list").textContent="Не удалось загрузить данные: "+e.message});
+</script>
+</html>

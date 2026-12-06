@@ -1,0 +1,22 @@
+Senior Backend Developer (Java)
+Acme Fintech · Warsaw, Poland (hybrid)
+
+About the role
+We are looking for a Senior Backend Developer to build payment services.
+
+Requirements
+- 5+ years of commercial experience with Java and Spring Boot
+- Strong knowledge of SQL and PostgreSQL
+- Experience with Docker, Kubernetes and CI/CD pipelines
+- Experience building REST APIs and microservices
+- Git, code review, unit testing with JUnit
+- Good English (B2+)
+
+Nice to have
+- Kafka, AWS
+- Experience with automated testing frameworks
+
+Responsibilities
+- Design and implement backend services
+- Write unit and integration tests
+- Participate in code reviews

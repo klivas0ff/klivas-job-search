@@ -1,0 +1,20 @@
+{
+  "id": "fx-senior-manual-qa-open",
+  "channel": "jobs",
+  "title": "Senior Manual QA Engineer",
+  "company": "Example Labs",
+  "url": "https://www.linkedin.com/jobs/view/1000000001",
+  "raw_location": "Warsaw, Poland (Hybrid)",
+  "availability_ui": "Actively reviewing applicants",
+  "description": "We are hiring a Senior Manual QA Engineer. Lead exploratory and regression testing for our B2B product. Mentoring junior testers is a plus. Selenium experience is nice-to-have, not required. Full-time hybrid Warsaw.",
+  "expected": {
+    "decision": "ACCEPT",
+    "role_family": "SOFTWARE_QA",
+    "seniority": "SENIOR",
+    "automation_profile": "MANUAL_WITH_OPTIONAL_AUTOMATION",
+    "availability_status": "OPEN",
+    "workplace_type": "HYBRID",
+    "eligible_countries": ["PL"],
+    "reason_codes": ["SENIOR_MANUAL_PRIMARY"]
+  }
+}

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="sand">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Политика конфиденциальности — KLIVAS</title>
+<link rel="stylesheet" href="/static/ds.css">
+<style>
+.wrap{max-width:860px;margin:0 auto;padding:0 var(--page-pad-x) 80px}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:var(--header-h);padding:var(--page-pad-top) 0;margin-bottom:28px}
+.paper{background:var(--paper-solid);border:1px solid var(--line);border-radius:22px;padding:28px 26px}
+.paper h1{margin:0 0 8px;font-size:var(--fs-title)}
+.paper h2{margin:28px 0 10px;font-size:18px}
+.paper p,.paper li{color:var(--ink);line-height:1.55;font-size:15px}
+.muted{color:var(--muted);font-size:13px}
+.paper a{color:var(--accent)}
+.toc a{display:block;margin:4px 0}
+</style>
+</head>
+<body class="ds-page">
+<div class="wrap">
+  <div class="top">
+    <a class="brand-home" href="/" aria-label="KLIVAS"><img class="brand-mark" src="/static/brand-mark.svg?v=6" width="36" height="36" alt=""><span class="brand-word">LIVAS</span></a>
+    <div class="themes" id="themes"></div>
+  </div>
+  <article class="paper">
+    <h1>Политика конфиденциальности</h1>
+    <p class="muted">Версия 2026-11-26 · Контролёр данных: оператор сервиса KLIVAS · Контакт: privacy@klivas.local (замените на рабочий адрес перед публичным запуском)</p>
+    <p>Этот документ описывает, как KLIVAS обрабатывает персональные данные при использовании веб-приложения и браузерного расширения. Это технический шаблон под GDPR (EU/EEA/UK) и законы штатов США; перед публичным запуском его должен проверить юрист под вашу юрисдикцию и хостинг.</p>
+    <div class="toc">
+      <a href="#who">1. Кто мы и что за сервис</a>
+      <a href="#data">2. Какие данные обрабатываем</a>
+      <a href="#basis">3. Правовые основания (GDPR)</a>
+      <a href="#us">4. Права в США (CCPA/CPRA и др.)</a>
+      <a href="#cookies">5. Cookies и хранилище устройства</a>
+      <a href="#retention">6. Сроки хранения и удаление</a>
+      <a href="#rights">7. Ваши права</a>
+      <a href="#transfers">8. Передачи и подрядчики</a>
+      <a href="#security">9. Безопасность</a>
+      <a href="#kids">10. Дети</a>
+      <a href="#changes">11. Изменения</a>
+      <a href="/legal/regions">Матрица регионов →</a>
+    </div>
+
+    <h2 id="who">1. Кто мы и что за сервис</h2>
+    <p>KLIVAS помогает искать вакансии, готовить CV и отклики. Данные по умолчанию хранятся на сервере/устройстве, где запущен инструмент. В режиме облака аккаунт связывается с Google (OpenID).</p>
+
+    <h2 id="data">2. Какие данные обрабатываем</h2>
+    <ul>
+      <li><strong>Аккаунт:</strong> Google <code>sub</code>, email (только verified), имя, фото профиля.</li>
+      <li><strong>Контент пользователя:</strong> профиль CV, треды вакансий, письма, отметки, настройки.</li>
+      <li><strong>Технические:</strong> сессионные cookies, CSRF, журнал согласий (версия политики, категории, время), аудит login/logout/export/delete.</li>
+      <li><strong>Расширение:</strong> содержимое страниц вакансий на сайтах, которые вы открываете; токены device-grant (не web-session cookie).</li>
+      <li><strong>Третьи лица в ваших данных:</strong> имена/email рекрутеров в письмах и тредах (ст. 14 GDPR — обязанности контролёра в отношении не-пользователей).</li>
+      <li><strong>Особые категории (ст. 9):</strong> CV может содержать фото, гражданство, данные о здоровье. Мы не запрашиваем их специально; минимизируйте загрузку чувствительных полей.</li>
+    </ul>
+
+    <h2 id="basis">3. Правовые основания (GDPR Art. 6)</h2>
+    <ul>
+      <li><strong>Договор / запрошенная услуга (6(1)(b)):</strong> вход, хранение CV/откликов, сессии, необходимые cookies.</li>
+      <li><strong>Законный интерес (6(1)(f)):</strong> безопасность, предотвращение злоупотреблений, аудит — при балансе интересов.</li>
+      <li><strong>Согласие (6(1)(a)):</strong> только необязательные категории (analytics/marketing), если они будут включены. Отзыв — в баннере Cookies в любой момент.</li>
+    </ul>
+    <p>Основная обработка сервиса <strong>не</strong> строится на «галочке согласия до OAuth»: отказ от optional cookies не блокирует вход.</p>
+
+    <h2 id="us">4. Права в США</h2>
+    <p>Федерального закона «про cookies opt-in» нет. Действуют законы штатов (CCPA/CPRA California, CPA Colorado, CTDPA Connecticut, VCDPA Virginia, TDPSA Texas, UCPA Utah, и др.). KLIVAS:</p>
+    <ul>
+      <li>не продаёт персональные данные за деньги;</li>
+      <li>не использует рекламные пиксели в MVP;</li>
+      <li>даёт доступ, экспорт и удаление через /account;</li>
+      <li>уважает сигнал Global Privacy Control (GPC) как opt-out от «sale/share»/targeted advertising, когда такие обработки появятся;</li>
+      <li>ссылка «Do Not Sell or Share» доступна на /account (для CPRA), даже если sale сейчас не ведётся.</li>
+    </ul>
+    <p>Подробная матрица штатов и стран: <a href="/legal/regions">/legal/regions</a>.</p>
+
+    <h2 id="cookies">5. Cookies и хранилище</h2>
+    <ul>
+      <li><strong>Necessary:</strong> session, oauth state, CSRF — строго необходимы (ePrivacy Art. 5(3) exemption).</li>
+      <li><strong>Preferences:</strong> тема интерфейса — только после согласия на preferences (иначе theme в памяти вкладки).</li>
+      <li><strong>Analytics / Marketing:</strong> выключены по умолчанию; без вашего opt-in не ставятся.</li>
+    </ul>
+
+    <h2 id="retention">6. Сроки и удаление</h2>
+    <p>Активный аккаунт — пока пользуетесь сервисом. После запроса на удаление: немедленное удаление из рабочей БД и файлов пользователя; сессии и extension grants отзываются; резервные копии докатываются в окне до ~35 дней. Экспортные ZIP не хранятся по постоянным URL.</p>
+
+    <h2 id="rights">7. Ваши права</h2>
+    <p><strong>EU/UK:</strong> доступ, исправление, удаление, ограничение, переносимость, возражение, жалоба в supervisory authority (для PL — UODO).</p>
+    <p><strong>US states:</strong> know/access, delete, correct (где применимо), opt-out of sale/share/targeted ads, limit use of sensitive PI (CPRA).</p>
+    <p>Запросы: /account или privacy-контакт. Для delete/export требуется недавний повторный вход (step-up).</p>
+
+    <h2 id="transfers">8. Передачи и подрядчики</h2>
+    <ul>
+      <li>Google — IdP (вход). Токены Google refresh мы <strong>не</strong> храним.</li>
+      <li>Хостинг / TLS proxy — по вашему развёртыванию (предпочтительно EU).</li>
+      <li>LLM-провайдеры — только если вы включите AI-ключ; тогда это отдельный processor с DPA/DPF-SCC.</li>
+      <li>Stripe — при подключении биллинга.</li>
+    </ul>
+
+    <h2 id="security">9. Безопасность</h2>
+    <p>HttpOnly cookies, hashed session ids, CSRF/Origin checks, allowlist до multi-user, TLS на публичном контуре, rate limits на auth/export/delete. Никакой системы нельзя гарантировать абсолютную безопасность.</p>
+
+    <h2 id="kids">10. Дети</h2>
+    <p>Сервис для лиц 16+ (GDPR). Не предназначен для детей младше порогов COPPA/штатных законов.</p>
+
+    <h2 id="changes">11. Изменения</h2>
+    <p>При смене версии политики баннер cookies может показаться снова. Дата версии указана вверху.</p>
+  </article>
+</div>
+<script src="/static/themes.js"></script>
+<script src="/static/consent.js"></script>
+<script>if(window.JobThemes){JobThemes.applyTheme("hub");JobThemes.paintSwitcher(document.getElementById("themes"),"hub");}</script>
+</body>
+</html>

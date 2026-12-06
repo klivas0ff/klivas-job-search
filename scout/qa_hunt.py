@@ -66,6 +66,15 @@ CAREER_BITS = (
     "alljobs",
     "hiring",
 )
+def _role_bits():
+    try:
+        from scout.role_filter import url_role_bits
+
+        return url_role_bits()
+    except Exception:
+        return ("qa", "qae", "tester", "testers", "quality-assurance", "quality_assurance")
+
+
 QA_BITS = ("qa", "qae", "tester", "testers", "quality-assurance", "quality_assurance")
 
 
@@ -95,7 +104,7 @@ def _locs(xml):
 
 def _interesting(url):
     path = urlparse(url).path.lower()
-    if any(bit in path for bit in QA_BITS):
+    if any(bit in path for bit in _role_bits()):
         return True
     return any(f"/{bit}" in path or path.endswith(bit) for bit in CAREER_BITS)
 
@@ -148,7 +157,7 @@ def _qa_from(client, url, role, terms):
     if not looks_like_career(url, page, terms) and not _interesting(page["url"] or url):
         return []
     jobs = collect_jobs(client, page["url"] or url, page["body"])
-    if not jobs and any(bit in (page["url"] or url).lower() for bit in QA_BITS):
+    if not jobs and any(bit in (page["url"] or url).lower() for bit in _role_bits()):
         slug = urlparse(page["url"] or url).path.rstrip("/").rsplit("/", 1)[-1]
         slug = re.sub(r"[-_]+", " ", slug)
         slug = re.sub(r"\s+", " ", slug).strip()
@@ -177,7 +186,7 @@ def _hunt(company, terms, role):
     if not origin:
         return []
     mapped = _sitemap_urls(client, origin, terms)
-    qa_first = [url for url in mapped if any(bit in url.lower() for bit in QA_BITS)]
+    qa_first = [url for url in mapped if any(bit in url.lower() for bit in _role_bits())]
     rest = [url for url in mapped if url not in qa_first]
     candidates = qa_first + rest
     for path in PROBES:

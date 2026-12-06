@@ -46,11 +46,22 @@ _TESTER = re.compile(
 )
 
 
-def is_software_tester(title):
+def _qa_title_match(title):
     text = title or ""
-    if dropped(text) or _INDUSTRIAL.search(text):
+    if _INDUSTRIAL.search(text):
         return False
     return bool(_TESTER.search(text))
+
+
+def is_software_tester(title):
+    from scout.role_filter import is_qa_mode, is_role_title
+
+    text = title or ""
+    if not is_qa_mode():
+        return is_role_title(text)
+    if dropped(text):
+        return False
+    return _qa_title_match(text)
 
 
 _LANGS = (
@@ -127,9 +138,12 @@ def dropped(title):
     if language_role(text) or level_out(text):
         return True
     try:
+        from scout.role_filter import is_qa_mode
         from scout.role_pack import load_settings
 
         role_id = (load_settings().get("role_id") or "qa").lower()
+        if not is_qa_mode(role_id):
+            return False
     except Exception:
         role_id = "qa"
     drop_re = _DROP
@@ -163,7 +177,12 @@ def job_kind(title, role):
     if play and not _STRONG.search(lowered):
         return "playtest"
     if qa:
-        return "qa"
+        try:
+            from scout.role_filter import job_kind_label
+
+            return job_kind_label()
+        except Exception:
+            return "qa"
     return "other"
 
 

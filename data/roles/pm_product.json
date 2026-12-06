@@ -1,6 +1,6 @@
 {
   "role_id": "pm_product",
-  "display_name": "Product Manager / Product Owner",
+  "display_name": "Product manager / Product owner",
   "include_phrases": [
     "product manager",
     "product owner",
@@ -29,7 +29,15 @@
     "менеджер з продукту",
     "керівник продукту"
   ],
-  "include_tokens": ["pm", "po", "apo", "gpm", "tpm", "cpo", "spm"],
+  "include_tokens": [
+    "pm",
+    "po",
+    "apo",
+    "gpm",
+    "tpm",
+    "cpo",
+    "spm"
+  ],
   "exclude_phrases": [
     "project manager",
     "program manager",
@@ -69,8 +77,13 @@
     "\"менеджер продукта\""
   ],
   "level_policy": {
-    "drop_junior": false,
-    "prefer": ["mid", "senior", "lead", "head"]
+    "drop_junior": true,
+    "prefer": [
+      "mid",
+      "senior",
+      "lead",
+      "head"
+    ]
   },
   "skill_hints": [
     "roadmap",
@@ -85,5 +98,34 @@
     "prioritization",
     "MVP",
     "go-to-market"
-  ]
+  ],
+  "title_keep": "product manager|product owner|product lead|head of product|director of product|vp(?: of)? product|vice president(?: of)? product|chief product officer|(?<![a-z])cpo(?![a-z])|product management|product operations|product ops|group product|technical product|associate product manager|digital product|platform product|growth product manager|продакт[\\s\\-]?менеджер|менеджер (?:по )?продукт\\w*|руководитель продукт\\w*|владелец продукта|директор по продукту|head of product|менеджер з продукт\\w*|власник продукту|керівник продукт\\w*|produktmanager|produktmanagerin|produktchef|produktägare|chef de produit|responsable produit|product-?owner|menedżer produktu|kierownik produktu|gerente de producto|responsable de producto|gestor de produto",
+  "title_drop": "product marketing|product (?:analyst|designer|specialist|support|engineer|data)|marketing manager|brand manager|account manager|customer success|community manager|office manager|property manager|facilit(?:y|ies) manager|construction|civil|site manager|real estate|estate manager|qa manager|test manager|quality (?:assurance )?manager|engineering manager|software engineer|developer|recruit\\w*|talent acquisition|(?<![a-z])sales(?![a-z])|business development|hr manager|people (?:partner|manager)|logistics|supply chain|production manager|plant manager|store manager|restaurant|hotel|event manager|content manager|social media|clinical|pharma|mechanical|electrical|warehouse|fleet|maintenance|intern(?:ship)?(?![a-z])|trainee|project manager|program manager|delivery manager",
+  "slug_bits": "(?:^|[-/_.,])(?:product-manager|product-owner|product-lead|head-of-product|technical-product-manager|director-of-product|product-management)(?:[-/_.,]|$)",
+  "senior_plus": "(?<![a-z])(?:senior|sr\\.?|lead|principal|staff|head|director|vp|vice president|group|chief|cpo|expert|executive)(?![a-z])|старш\\w*|ведущ\\w*|керівник|руководитель|директор",
+  "queries": {
+    "djinni": [
+      "Product+Manager",
+      "Product+Owner"
+    ],
+    "remotive_category": "product",
+    "jobicy": [
+      "product%20manager",
+      "product%20owner"
+    ],
+    "jobtech": [
+      "product manager",
+      "produktägare",
+      "produktchef"
+    ],
+    "cypruswork": "Product%20Manager",
+    "workday": [
+      "product manager",
+      "product owner",
+      "head of product"
+    ]
+  },
+  "is_qa": false,
+  "reject_junior": true,
+  "reject_middle": false
 }

@@ -19,7 +19,7 @@ git clone https://github.com/klivas0ff/klivas-job-search.git klivas && cd klivas
    (в Git он не попадёт) и впишите свою роль: `title` и `title_variants` (шаблон в §8). Без этого проверка «подходит ли вакансия» будет сравнивать вас с QA.
 2. Выберите роль. Одно значение, и оно одинаково называется в обоих поисковиках:
    - **ATS-поиск (`ats_search`)**: переменная окружения `SCOUT_ROLE=pm` (или `pm_product`, `pm_project`). Это работает сразу, правок кода не нужно.
-   - **Основной поиск (`scout/`) и `search_v2/`**: `data/scout/settings.json` → `{"role_id": "pm"}`, плюс правки из §4 (пока часть слов там зашита под QA).
+   - **Основной поиск (`scout/`) и `search_v2/`**: скопируйте `docs/examples/scout-settings-pm.json` → `data/scout/settings.json` (`role_id: pm`). Переключатель уже в коде (§4).
 3. Запустите ATS-поиск (проверка на 32 бордах, ~20 секунд):
    ```bash
    cd ats_search
@@ -87,31 +87,37 @@ git clone https://github.com/klivas0ff/klivas-job-search.git klivas && cd klivas
 
 ---
 
-## 4. Где ещё зашит QA (основной поиск, `search_v2`, ядро): что менять
+## 4. Основной поиск (`scout/`) и `search_v2` — переключатель роли (сделано)
 
-Найти все места самому: 
+Один модуль: `scout/role_filter.py`. Читает `role_id` из `data/scout/settings.json` и пакет `data/roles/<id>.json` (те же `title_keep` / `title_drop` / queries, что в `ats_search/roles`).
+
+Как включить:
 ```bash
-grep -rnE "QA_TITLE|is_qa_title|is_software_tester|QUERY_CATALOG|QA_BITS|_TESTER|LI_WORDS|not_qa|automation|qa_family" scout search_v2 core ats_search --include=*.py
+mkdir -p data/scout
+cp docs/examples/scout-settings-pm.json data/scout/settings.json
+# или вручную: {"role_id":"pm","levels":["mid","senior","lead","head"], ...}
 ```
-Порядок важности (сверху вниз). Пока эти места не тронуты, `scout/` и `search_v2` будут искать тестировщиков, даже при `role_id: pm`.
+ID пакетов совпадают с ATS: `pm` | `pm_product` | `pm_project`. Уровни согласованы с Claude: junior отсекаем, middle оставляем (`reject_junior: true`, `reject_middle: false` / `drop_junior: true`).
 
-| Стек | Файл | Что зашито | Что сделать для PM |
-|------|------|------------|--------------------|
-| scout | `scout/v2_match.py` | `_TESTER`, `is_software_tester()` | заменить на PM-регулярное выражение (§6.2) или вызывать `is_qa_title(title, role)` с пакетом роли |
-| scout | `scout/search_b.py` | `filter_keep` зовёт `is_software_tester`; `LI_WORDS` | слова из пакета; фильтр через матчер роли |
-| scout | `scout/pipeline/queries.py` | `QUERY_CATALOG` (Senior QA, Manual QA, Game Tester…) | заменить каталог на §6.5 |
-| scout | `scout/post_queries.py` | фразы поиска постов «hiring QA» | заменить на §6.6 |
-| scout | `scout/qa_hunt.py` | `QA_BITS` в адресах (`qa`, `tester`…) | добавить `product-manager`, `project-manager`, `product-owner` |
-| scout | `scout/qa_match.py` | `is_qa_title()` по пакету | уже читает `data/roles/<id>.json`, имя историческое |
-| scout | `scout/role_pack.py` | читает `data/roles/*.json` и `data/scout/settings.json` | менять не нужно |
-| search_v2 | `search_v2/policy.py` | `QA_TITLE`, `AUTOMATION_TITLE`, `HANDS_ON` | `QA_TITLE` → PM-выражение; убрать automation-отсев |
-| ядро | `core/fit.py` | `ROLE_FAMILIES` уже знает семейство `product` | в анкете `title`/`title_variants` должны быть PM, иначе проверка роли даст fail |
-| ядро | `core/terms.py`, `core/tailor.py`, `core/letter.py`, `core/cvcheck.py`, `core/match.py`, `core/vacancy.py`, `core/intel/*` | словарь навыков и формулировки письма под QA | заменить словарь навыков и шаблон письма (§8) |
-| приложение | `app/static/index.html`, `extension/detect.js`, `extension/extract.js` | слова «QA»/«tester» в подсказках и распознавании страницы | проверить поиском и заменить на нейтральные |
+| Стек | Файл | Статус |
+|------|------|--------|
+| scout | `scout/role_filter.py` | **новый** — `is_role_title`, `linkedin_words`, `query_catalog`, `post_queries`, `url_role_bits` |
+| scout | `scout/v2_match.py` | `is_software_tester` / `dropped` / `job_kind` — ветка PM |
+| scout | `scout/search_b.py` | `filter_keep` + LinkedIn words из пакета |
+| scout | `scout/pipeline/queries.py` | `QUERY_CATALOG_QA` + `active_catalog()` |
+| scout | `scout/post_queries.py` | `QUERIES_QA` + `active_queries()` |
+| scout | `scout/post_page.py` | берёт `active_queries()` |
+| scout | `scout/qa_hunt.py` | URL bits из роли |
+| scout | `scout/qa_match.py` / `role_pack.py` | без ломки API |
+| search_v2 | `search_v2/policy.py` | PM: `rejected:not_role`, без automation/not_qa; junior без ложного `associate` |
+| тесты | `tests/test_role_filter_pm.py` | 3 теста OK |
 
-Что трогать не нужно с самого начала: география, remote/hybrid, язык, реестр бордов `ats_search/seeds/ats_boards.json` (это компании, а не роли), интерфейс, расширение.
+Ещё можно добить позже (не блокирует первый PM-поиск): `scout/hiring.py`, `scout/v2_posts.py` (свои QA hiring-фразы), `core/terms.py` / `letter.py` / intel (формулировки CV/писем), подсказки в `app/static` и `extension/*`.
 
-Рекомендация для разработчика: вместо правки в десяти местах завести в `scout/` и `search_v2/` такой же переключатель, как `ats_search/claude_scout/policy/role.py`: одно чтение пакета роли и одно место, откуда берутся регулярные выражения и слова запросов.
+Найти хвосты: 
+```bash
+grep -rnE "QA_TITLE|is_software_tester|QUERY_CATALOG|QA_BITS|hiring.*QA|Manual QA" scout search_v2 core --include=*.py
+```
 
 ---
 
@@ -259,6 +265,13 @@ Cypruswork `Manager`; Workday `product manager`, `project manager`, `product own
 
 ## 11. Что уже сделано и что осталось
 
-Сделано и проверено: переключатель роли в `ats_search` (`SCOUT_ROLE`), пакеты `pm`, `pm_product`, `pm_project`, шаблон роли, уровни для менеджерских ролей, 7 тестов, живой прогон.
-Осталось (для разработчика основного поиска): такой же переключатель в `scout/` и `search_v2/policy.py` (таблица §4), замена словаря навыков и шаблона письма (§8).
-Файлы: `docs/PM-ROLE-FORK-GUIDE.md` (этот), `ats_search/roles/*.json`, `data/roles/*.json`, `ats_search/claude_scout/policy/role.py`, `ats_search/tests/test_roles.py`.
+**Сделано (Claude + Cursor, в GitHub):**
+- `ats_search`: `SCOUT_ROLE` + `policy/role.py` + `ats_search/roles/*.json`, 141 тест OK, живой smoke PM.
+- `scout/` + `search_v2`: `role_filter.py`, диспетчер title/queries/posts/URL bits, `search_v2/policy` без QA-knockouts для PM, `tests/test_role_filter_pm.py`.
+- Словари: `data/roles/pm*.json` синхронизированы с `ats_search/roles` (`title_keep`/`title_drop`/`slug_bits`).
+- Пример настроек: `docs/examples/scout-settings-pm.json`.
+- Этот гайд (§1–§10).
+
+**Осталось (не блокирует поиск вакансий):** шаблоны CV/писем и skill-словарь в `core/*` (§8); отдельные hiring-строки в `scout/hiring.py` / `v2_posts.py`; косметика UI/extension.
+
+**Как пользоваться Андрею:** открыть этот файл → §1 → `SCOUT_ROLE=pm` для ATS и `data/scout/settings.json` из `docs/examples/scout-settings-pm.json` для основного поиска.

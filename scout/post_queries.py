@@ -1,4 +1,4 @@
-QUERIES = (
+QUERIES_QA = (
     "шукаємо QA",
     "шукаємо тестувальника",
     '"шукаємо" "в команду"',
@@ -87,3 +87,11 @@ QUERIES = (
     "#шукаємо #QA",
     "#тестувальник",
 )
+
+
+def active_queries():
+    from scout.role_filter import post_queries
+    return post_queries()
+
+
+QUERIES = QUERIES_QA

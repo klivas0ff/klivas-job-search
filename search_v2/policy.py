@@ -88,6 +88,23 @@ def add(reasons: list[dict], blob: str, code: str, match: re.Match | None) -> No
     reasons.append({"code": code, "quote": quote(blob, match)})
 
 
+def _non_qa_role() -> bool:
+    import os
+
+    rid = (os.environ.get("SCOUT_ROLE") or "").strip().lower()
+    if rid and rid not in {"qa", "qa_automation", "aqa", "sdet"}:
+        return True
+    try:
+        from scout.role_filter import is_qa_mode
+
+        return not is_qa_mode()
+    except Exception:
+        return False
+
+
+JUNIOR_PM = re.compile(r"\b(junior|jr\.?|trainee|intern|internship|entry[- ]level|стажёр|стажер)\b", re.I)
+
+
 def decide(title: str, location: str, description: str) -> dict:
     title = title or ""
     location = location or ""
@@ -106,25 +123,37 @@ def decide(title: str, location: str, description: str) -> dict:
     mode = work_mode(title, location, description)
     reasons: list[dict] = []
     full_text = bool(description.strip())
+    pm_mode = _non_qa_role()
 
     closed = find(CLOSED, blob)
     if closed:
         add(reasons, blob, "rejected:closed", closed)
-    junior = find(JUNIOR, title) or find(JUNIOR_ROLE, description)
-    if junior:
+    junior_re = JUNIOR_PM if pm_mode else JUNIOR
+    junior = find(junior_re, title) or find(JUNIOR_ROLE, description)
+    if junior and not (pm_mode and find(SENIOR_MARK, title)):
         add(reasons, blob, "rejected:level_junior", junior)
     if find(MIDDLE, title) and not find(SENIOR_MARK, title):
         add(reasons, blob, "rejected:level_middle", find(MIDDLE, title))
-    if find(AUTOMATION_TITLE, title):
-        add(reasons, blob, "rejected:automation_primary", find(AUTOMATION_TITLE, title))
-    hands_on = find(HANDS_ON, description)
-    if hands_on:
-        add(reasons, blob, "rejected:automation_primary", hands_on)
-    not_qa = find(NOT_QA, title) or find(NOT_QA, description)
-    if title and not find(QA_TITLE, title):
-        add(reasons, blob, "rejected:not_qa", find(re.compile(r"\S.{0,80}"), title))
-    elif not_qa:
-        add(reasons, blob, "rejected:not_qa", not_qa)
+    if not pm_mode:
+        if find(AUTOMATION_TITLE, title):
+            add(reasons, blob, "rejected:automation_primary", find(AUTOMATION_TITLE, title))
+        hands_on = find(HANDS_ON, description)
+        if hands_on:
+            add(reasons, blob, "rejected:automation_primary", hands_on)
+        not_qa = find(NOT_QA, title) or find(NOT_QA, description)
+        if title and not find(QA_TITLE, title):
+            add(reasons, blob, "rejected:not_qa", find(re.compile(r"\S.{0,80}"), title))
+        elif not_qa:
+            add(reasons, blob, "rejected:not_qa", not_qa)
+    elif title:
+        try:
+            from scout.role_filter import is_role_title
+
+            ok = is_role_title(title)
+        except Exception:
+            ok = bool(find(re.compile(r"product manager|project manager|product owner|program manager|delivery manager", re.I), title))
+        if not ok:
+            add(reasons, blob, "rejected:not_role", find(re.compile(r"\S.{0,80}"), title))
     polish_sample = next((line for line in description.splitlines() if any(char in line for char in POLISH_LETTERS)), "")
     if sum(1 for char in description if char in POLISH_LETTERS) >= 6:
         reasons.append({"code": "rejected:language_polish_jd", "quote": " ".join(polish_sample.split())[:160]})

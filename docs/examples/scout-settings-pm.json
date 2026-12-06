@@ -1,0 +1,12 @@
+{
+  "role_id": "pm",
+  "interval_sec": 21600,
+  "remote": true,
+  "hybrid": true,
+  "onsite": false,
+  "countries": [],
+  "level": "senior",
+  "levels": ["mid", "senior", "lead", "head"],
+  "role_query": "",
+  "ui_lang": "ru"
+}

@@ -45,6 +45,15 @@ LI_EU = (
     "Italy", "Greece", "Malta", "Luxembourg", "Georgia",
     "United Arab Emirates", "United States", "Canada",
 )
+def _li_words():
+    try:
+        from scout.role_filter import linkedin_words
+
+        return linkedin_words()
+    except Exception:
+        return BASE_LI_WORDS + tuple(w for w in EXTENSION_LI_WORDS if w in ("Manual QA", "Game Tester"))
+
+
 LI_WORDS = BASE_LI_WORDS + tuple(w for w in EXTENSION_LI_WORDS if w in ("Manual QA", "Game Tester"))
 LI_PRIORITY = ("Norway", "Israel", "Poland")
 
@@ -124,16 +133,17 @@ def collect_boards(client, role):
 
 
 def collect_linkedin(client, role, places=None, words=None):
+    # words default follows active role pack (QA or PM)
     rows, report = [], []
     consecutive_429 = 0
     places = tuple(places) if places else LI_EU
-    words = tuple(words) if words else LI_WORDS
+    words = tuple(words) if words else _li_words()
     ordered = [p for p in LI_PRIORITY if p in places] + [p for p in places if p not in LI_PRIORITY]
     for place in ordered:
         priority = place in LI_PRIORITY
         # priority: remote + all (covers hybrid/onsite); others: remote first, then all
         modes = ((True, None), (False, None), (False, "hybrid"), (False, "onsite")) if priority else ((True, None), (False, None))
-        place_words = words if priority else ("QA Engineer", "Manual QA")
+        place_words = words if priority else words[:2]
         starts = (0, 25) if priority else (0,)
         for word in place_words:
             stop_place = False
@@ -218,7 +228,12 @@ def filter_keep(job):
         return None
     item = dict(job)
     item["title"] = title
-    item["kind"] = "qa"
+    try:
+        from scout.role_filter import job_kind_label
+
+        item["kind"] = job_kind_label()
+    except Exception:
+        item["kind"] = "qa"
     item["foundAt"] = _stamp()
     item.pop("blurb", None)
     item.pop("needs_deep", None)

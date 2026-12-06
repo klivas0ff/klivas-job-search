@@ -1,8 +1,5 @@
 import re
 
-from scout.post_queries import QUERIES
-
-
 COUNT = 20
 DEPTH = 5
 
@@ -19,7 +16,11 @@ _SHARE = re.compile(r"shareId=(\d{10,})")
 _SLUG = re.compile(r'postSlugUrl":"(https://www\.linkedin\.com/posts/[^"]+)"')
 
 
-def plan(queries=QUERIES, depth=DEPTH):
+def plan(queries=None, depth=DEPTH):
+    if queries is None:
+        from scout.post_queries import active_queries
+
+        queries = active_queries()
     pages = []
     for keywords in queries:
         for step in range(depth):

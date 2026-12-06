@@ -60,5 +60,14 @@ class RoleFilterPm(unittest.TestCase):
             self.assertTrue(any(c.startswith("rejected:not_role") for c in miss["reason_codes"]))
 
 
+    def test_associate_is_entry_level_but_associate_director_is_not(self):
+        with self._patch():
+            from scout import v2_match
+            self.assertTrue(v2_match.dropped("Associate Product Manager"))
+            self.assertTrue(v2_match.dropped("Junior Project Manager"))
+            self.assertFalse(v2_match.dropped("Associate Director of Product"))
+            self.assertFalse(v2_match.dropped("Senior Product Manager"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -77,7 +77,7 @@ _LANGUAGE_ROLE = re.compile(
 )
 _ENTRY_LEVEL = re.compile(
     r"entry[\s-]*level|(?<![a-z])graduate(?![a-z])|(?<![a-z])junior(?![a-z])|"
-    r"(?<![a-z])jr\.?(?![a-z])|(?<![a-z])trainee|(?<![a-z])intern(?:ship)?(?![a-z])|"
+    r"(?<![a-z])jr\.?(?![a-z])|(?<![a-z])associate(?![a-z])|(?<![a-z])trainee|(?<![a-z])intern(?:ship)?(?![a-z])|"
     r"стаж[её]р|джуниор|джуніор|початков",
     re.I,
 )

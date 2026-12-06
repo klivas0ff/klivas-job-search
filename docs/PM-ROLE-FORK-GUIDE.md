@@ -248,7 +248,15 @@ Cypruswork `Manager`; Workday `product manager`, `project manager`, `product own
 2. Заголовки: `SCOUT_ROLE=pm python3 -c "from claude_scout.runner.run_ats import qa_family as f; print([f(t) for t in ['Senior Product Manager','QA Engineer','Construction Project Manager']])"` → `[True, False, False]`.
 3. Живая проверка: команда из §1 п.3; в `ats_board` 32 строки `active`, в `document` есть заголовки Product/Project, нет QA/Tester/SDET.
 4. Уровни: `Junior Project Manager` → `rejected:level_junior`; `Associate Director of Product` принят.
-5. Для `scout/` и `search_v2`: после правок из §4 запустить `PYTHONPATH=. python3 -c "from scout.role_pack import load_pack; print(load_pack('pm')['display_name'])"` и один короткий поиск; в выдаче заголовки Product/Project.
+5. Основной поиск (`scout/`, `search_v2`):
+   ```bash
+   mkdir -p data/scout && cp docs/examples/scout-settings-pm.json data/scout/settings.json
+   PYTHONPATH=. python3 -c "from scout import role_filter as r, v2_match as m; print(r.role_id(), [r.is_role_title(t) for t in ['Senior Product Manager','QA Engineer']], m.dropped('Junior Project Manager'), m.dropped('Associate Director of Product'))"
+   # ожидание: pm [True, False] True False
+   PYTHONPATH=. python3 -m unittest discover -s tests      # 7 тестов OK
+   cd search_v2 && python3 -m unittest                      # 20 тестов OK
+   ```
+   Затем «Поиск вакансий» на `/vacancies/`: в выдаче заголовки Product/Project.
 
 ---
 
@@ -260,6 +268,7 @@ Cypruswork `Manager`; Workday `product manager`, `project manager`, `product own
 5. Старая база после QA-поиска содержит чужие решения. Удалите локальные `*.sqlite` перед первым PM-поиском.
 6. Агрегаторы отдают заголовки на разных языках; фильтр по заголовку включает русские, украинские, польские, немецкие и шведские названия, но не все языки мира. Добавьте свои варианты в `title_keep`.
 7. Реестр бордов не нужно менять: это компании, а не роли.
+8. Слово `Associate`: у `Associate Product Manager` это начальный уровень, у `Associate Director of Product` нет. Оба стека (`ats_search`, `scout/`) различают их по слову `Director`/`Head`/`VP`.
 
 ---
 
@@ -275,3 +284,5 @@ Cypruswork `Manager`; Workday `product manager`, `project manager`, `product own
 **Осталось (не блокирует поиск вакансий):** шаблоны CV/писем и skill-словарь в `core/*` (§8); отдельные hiring-строки в `scout/hiring.py` / `v2_posts.py`; косметика UI/extension.
 
 **Как пользоваться Андрею:** открыть этот файл → §1 → `SCOUT_ROLE=pm` для ATS и `data/scout/settings.json` из `docs/examples/scout-settings-pm.json` для основного поиска.
+
+**Проверено Claude 2026-12-06 после коммита `1068196`:** тесты `ats_search` 141, `scout` 7, `search_v2` 20 — все OK; сканирование на личные данные чистое; наборы слов в `ats_search/roles/pm.json` и `data/roles/pm.json` совпадают (`title_keep`, `title_drop`, `slug_bits`); найдена и исправлена одна неточность: в `scout/` слово `Associate` не считалось начальным уровнем.

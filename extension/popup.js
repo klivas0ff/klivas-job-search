@@ -136,7 +136,7 @@ function serverDown(stale) {
   view(() => {
     show(`<p class="bad">${esc(stale ? T('stale') : T('down', { base: BASE }))}</p>
       <p class="sub">${esc(stale ? T('restart') : T('start'))}</p>
-      <p><code>cd ~/Desktop/personal/AI\\ Projects/job-search && ./run.sh</code></p>`);
+      <p><code>cd &lt;папка проекта&gt; && ./run.sh</code></p>`);
     bar([{ label: T('b_retry'), ghost: true, fn: () => location.reload() }]);
   });
 }

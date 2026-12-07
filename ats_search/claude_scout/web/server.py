@@ -32,6 +32,8 @@ PORT = int(os.environ.get("SCOUT_PORT") or 8780)
 
 
 def latest_decisions() -> list[dict]:
+    if not Path(DB).is_file():
+        return []  # nothing searched yet: an empty page, not an error
     con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     rows = con.execute(

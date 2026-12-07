@@ -1,8 +1,7 @@
 /* Режим «Скаут»: ты сам копируешь страницу поиска (⌘A, ⌘C) и вставляешь сюда (⌘V).
    Этот файл не читает страницу: берёт только вставленный текст и отдаёт его локальному
-   разбору на 127.0.0.1:8767. Выключенная галочка оставляет расширение как было. */
+   разбору на твоём же сервере (тот же адрес, что у расширения). Выключенная галочка оставляет расширение как было. */
 (() => {
-  const API = 'http://127.0.0.1:8767/api/clip';
   window.SCOUT_ON = localStorage.getItem('scout') === '1';
   const toggle = document.getElementById('scoutOn');
   toggle.checked = window.SCOUT_ON;
@@ -27,15 +26,16 @@
   const status = el('div', 'sub');
   const list = el('div');
   const all = el('a', 'sub', 'Все посты с причинами и полным текстом');
-  all.href = 'http://127.0.0.1:8767/scout'; all.target = '_blank';
+  all.target = '_blank';
+  resolveBase().then(({ base }) => { all.href = base + '/scout'; });
   root.append(box, status, list, all);
 
   async function call(body) {
-    const r = await fetch(API, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+    const r = await apiFetch('/api/clip', body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
     if (!r.ok) throw new Error('ответ ' + r.status);
     return r.json();
   }
-  const down = e => { status.className = 'bad'; status.textContent = 'Разбор не отвечает (порт 8767): ' + e.message; };
+  const down = e => { status.className = 'bad'; status.textContent = 'Сервер не отвечает (запущен ли ./run.sh?): ' + e.message; };
   const say = text => { status.className = 'sub'; status.textContent = text; };
 
   function card(p, isNew) {

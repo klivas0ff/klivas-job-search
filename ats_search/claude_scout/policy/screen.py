@@ -54,6 +54,8 @@ LOCKS = [
     ("GEO_RESIDENCY", re.compile(r"(?i:\b(?:you(?:'|’)?re |you are )?(?:currently )?(?:located|based|residing) in\s+)(?:the )?(?P<where>[A-Z][A-Za-z .,&/]{1,60})(?i:\s+(?:is required|only))")),
     ("GEO_WORK_AUTH", re.compile(r"(?i:\b(?:right to work|(?:legally )?(?:authori[sz]ed|eligible|permitted) to work|work (?:authori[sz]ation|permit)(?: required)?)\s+(?:in|for)\s+)(?:the )?(?P<where>[A-Z][A-Za-z .,&/]{1,60})")),
     ("GEO_EXPLICIT_DENY", re.compile(r"(?P<where>\b(?:US|U\.S\.|USA|United States|Canada|UK|United Kingdom|India|Philippines|Singapore|Australia|Germany|Netherlands|Spain|Romania|Portugal|Israel|Turkey|Brazil|Mexico|LATAM|APAC)\b)(?i:[- ](?:based )?(?:candidates |residents |applicants )?only\b)")),
+    # "THIS POSITION IS FOR <country> BASED ONLY", often all capitals
+    ("GEO_RESIDENCY", re.compile(r"(?i:\b(?:position|role|job) is (?:for|open to) )(?:(?i:the) )?(?P<where>[A-Za-z][A-Za-z .]{1,40}?)(?i:[- ]based(?: candidates| residents)? only\b)")),
     ("GEO_CLOSED_LIST", re.compile(r"(?i:\b(?:remote only in|only (?:hire|hiring|consider\w*) (?:candidates )?(?:in|from)|(?:eligible|approved) (?:states|locations)|(?:available|open) (?:only )?in the following states|residents of the following states)\b)(?P<where>.{2,120})")),
 ]
 OUT_WORDS = re.compile(r"united states|\bUSA?\b|\bU\.S\.|canad|united kingdom|\bUK\b|india\b|philippines|singapore|australia|new zealand|turkey|t[uü]rkiye|istanbul|israel|emirates|\bUAE\b|dubai|brazil|mexico|argentina|colombia|latam|apac|\bDC\b|\bFL\b|\bGA\b|\bMD\b|\bTX\b|\bVA\b|germany|netherlands|spain|portugal|romania|france|italy|sweden|norway|denmark|finland|ireland|switzerland|austria|belgium|bulgaria|greece|cyprus|malta|serbia|hungary|czech|lithuania|latvia|estonia|ukraine", I)

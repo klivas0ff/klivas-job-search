@@ -8,4 +8,5 @@ if [ -f .env ]; then
   set +a
 fi
 if [ -d .venv ]; then PY=.venv/bin/python3; else PY=python3; fi
+"$PY" -c 'import sys; sys.exit(sys.version_info < (3, 11))' || { echo "Нужен Python 3.11 или новее (https://www.python.org/downloads/ или: brew install python)"; exit 1; }
 exec "$PY" app/server.py

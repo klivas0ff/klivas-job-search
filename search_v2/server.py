@@ -1,4 +1,5 @@
 import json
+import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -6,7 +7,7 @@ from showcase import showcase
 from store import connect
 
 HOST = "127.0.0.1"
-PORT = 8776
+PORT = int(os.environ.get("V2_PORT") or 8776)
 STATIC = Path(__file__).resolve().parent / "static" / "index.html"
 
 

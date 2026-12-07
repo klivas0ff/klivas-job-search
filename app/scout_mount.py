@@ -53,6 +53,10 @@ def read_scout_file(path):
 def handle_scout_get(route):
     """Return (code, body_bytes, ctype) or None if not a scout static route."""
     path = urlparse(route).path
+    if path in ("/scout", "/scout/"):
+        from scout.clip import page
+
+        return 200, page().encode("utf-8"), "text/html; charset=utf-8"
     if path in ("/vacancies", "/vacancies/"):
         from scout.v2_page import load_v2_payload, render_v2_html
 
@@ -69,6 +73,10 @@ def handle_scout_get(route):
 
 def handle_scout_api_get(route):
     path = urlparse(route).path
+    if path == "/api/clip":
+        from scout.clip import pending
+
+        return 200, json.dumps({"open": pending()}, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8"
     if path == "/api/applied":
         from scout.company_suppress import seed_from_applications
         from scout.job_identity import load_applications
@@ -116,6 +124,10 @@ def handle_scout_api_get(route):
 
 def handle_scout_api_post(route, payload):
     path = urlparse(route).path
+    if path == "/api/clip":
+        from scout.clip import handle
+
+        return 200, handle(payload)
     if path == "/api/scout/run":
         from scout.run_control import try_start
 

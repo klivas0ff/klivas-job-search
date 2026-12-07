@@ -44,6 +44,7 @@ def now() -> str:
 
 class Store:
     def __init__(self, path: Path | str):
+        Path(path).parent.mkdir(parents=True, exist_ok=True)  # state/ is not in Git
         self.conn = sqlite3.connect(str(path), timeout=60, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA journal_mode=WAL")

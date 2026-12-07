@@ -1,5 +1,6 @@
 import html
 import json
+import os
 import re
 from pathlib import Path
 from urllib.parse import urlparse
@@ -194,7 +195,7 @@ def load_applications(include_file=True):
     seen = set()
     rows = []
     try:
-        with urlopen("http://127.0.0.1:8765/api/state", timeout=4) as response:
+        with urlopen("http://127.0.0.1:%s/api/state" % os.environ.get("PORT", "8765"), timeout=4) as response:
             payload = json.loads(response.read().decode("utf-8"))
         threads = payload.get("threads") or []
         if threads:

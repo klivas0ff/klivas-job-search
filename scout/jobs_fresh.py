@@ -50,15 +50,9 @@ def url_key(url):
 
 
 def load_page():
-    text = PAGE.read_text(encoding="utf-8")
-    start = text.find("const DATA = ")
-    if start < 0:
-        raise SystemExit("v2.html has no DATA")
-    start += len("const DATA = ")
-    end = text.find(";\nconst VIEWS", start)
-    if end < 0:
-        raise SystemExit("v2.html DATA block is not closed")
-    return json.loads(text[start:end])
+    from scout.v2_page import load_v2_payload
+
+    return load_v2_payload(OUT)
 
 
 def _known(payload):
@@ -151,7 +145,7 @@ def merge(only: Path | None = None, purge: bool = True):
             continue
         if us_place(job.get("url") or "", place_blob, job.get("company") or ""):
             continue
-        if job.get("kind") not in ("qa", "playtest"):
+        if job.get("kind") not in ("qa", "pm", "playtest"):
             continue
         key = url_key(job.get("url"))
         if _already(job, urls, names, applications, suppress, closed) or key in seen:

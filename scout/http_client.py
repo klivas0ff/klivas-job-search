@@ -47,6 +47,10 @@ class HttpClient:
 
     def get(self, url, limit=900_000, timeout=None):
         host = urlparse(url).netloc.lower()
+        if getattr(self, "progress_channel", None):
+            from scout.run_control import publish_progress
+
+            publish_progress(channel=self.progress_channel, label="Источник: " + host)
         headers = {
             "User-Agent": self.user_agent,
             "Accept": "text/html,application/json,application/xml;q=0.9,*/*;q=0.8",

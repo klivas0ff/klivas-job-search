@@ -84,6 +84,18 @@ class Store:
                  json.dumps(r.meta, ensure_ascii=False), now()))
         return cur.rowcount == 1
 
+    def add_raw_many(self, rows) -> int:
+        """Append one board's raw listings with a single durable commit."""
+        stamp = now()
+        values = [(r.run_id, r.source, r.source_job_id, r.url, r.title, r.company,
+                   r.location, r.kind, json.dumps(r.meta, ensure_ascii=False), stamp) for r in rows]
+        before = self.conn.total_changes
+        with self.conn:
+            self.conn.executemany(
+                "INSERT OR IGNORE INTO raw_candidate(run_id, source, source_job_id, url, title, company, location, kind,"
+                " meta_json, seen_at) VALUES (?,?,?,?,?,?,?,?,?,?)", values)
+        return self.conn.total_changes - before
+
     def add_document(self, d: Document) -> int:
         digest = hashlib.sha256(f"{d.title}\n{d.location}\n{d.text}".encode("utf-8")).hexdigest()
         with self.conn:

@@ -34,7 +34,12 @@ def wanted(x: boards.Listing) -> bool:
 def run(store: Store, client: HttpClient, sources, run_id: str, pause: float = 1.0, log=print) -> dict:
     stats, decisions = Counter(), Counter()
     for source in sources:
-        feed = source(client)
+        try:
+            feed = source(client)
+        except Exception as exc:
+            # A malformed response in one adapter must not stop other sources.
+            feed = boards.Feed(source.__name__, [], False, 0,
+                               [f"{type(exc).__name__}: {exc}"[:500]])
         todo = []
         for x in feed.listings:
             store.add_raw(RawCandidate(run_id, feed.source, x.url, x.url, x.title, x.company, x.location, "job",

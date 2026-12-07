@@ -30,6 +30,16 @@ class StoreTests(unittest.TestCase):
             with self.store.conn:
                 self.store.conn.execute("UPDATE raw_candidate SET title='x'")
 
+    def test_batch_keeps_deduplication_and_existing_evidence(self):
+        rows = [RawCandidate('r1', 'ats', '1', 'https://x/1', 'Original'),
+                RawCandidate('r1', 'ats', '2', 'https://x/2', 'Second')]
+        self.assertEqual(self.store.add_raw_many(rows), 2)
+        self.assertEqual(self.store.add_raw_many([RawCandidate('r1', 'ats', '1', 'https://x/1', 'Replacement')]), 0)
+        saved = self.store.conn.execute('SELECT title FROM raw_candidate ORDER BY source_job_id').fetchall()
+        self.assertEqual([r['title'] for r in saved], ['Original', 'Second'])
+        with self.assertRaises(sqlite3.DatabaseError):
+            self.store.conn.execute('DELETE FROM raw_candidate')
+
     def test_partial_run_when_task_not_exhausted(self):
         self.store.record_task(SearchTask("r1", "ats", "Poland", "QA", stop_reason="exhausted"))
         self.store.record_task(SearchTask("r1", "ats", "Norway", "QA", stop_reason="rate_limited"))

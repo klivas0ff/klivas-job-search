@@ -37,9 +37,14 @@ def _from_feed(name, item, role):
 
 
 def feeds(client, role):
+    from scout.role_filter import is_qa_mode
+
+    active_feeds = FEEDS if is_qa_mode() else tuple(
+        (name, url.replace("search=qa", "search=manager")) for name, url in FEEDS
+    )
     rows = []
     report = []
-    for name, url in FEEDS:
+    for name, url in active_feeds:
         fetched = client.get(url, limit=2_000_000, timeout=20)
         body = fetched.get("body") or ""
         parsed = []
@@ -55,7 +60,7 @@ def feeds(client, role):
         kept = []
         for item in parsed:
             built = _from_feed(name, item, role)
-            if built and built["kind"] == "qa" and job_kind(built["title"], role) == "qa":
+            if built and built["kind"] in ("qa", "pm"):
                 kept.append(built)
         report.append({"name": name, "http": fetched["status"], "qa": len(kept)})
         rows.extend(kept)

@@ -176,13 +176,19 @@ def _feeds(client, role):
 
 
 def _posts(client):
+    import time
+    from scout.role_filter import is_qa_mode, post_queries
     from datetime import date
     today = date.today()
     rows = []
     seen = set()
     report = []
-    for phrase in QUERIES:
+    started = time.monotonic()
+    queries = QUERIES if is_qa_mode() else post_queries()[:4]
+    for phrase in queries:
         for name, reader in (("google", _google), ("bing", _bing)):
+            if time.monotonic() - started > 60:
+                return rows, report
             fetched, urls = reader(client, phrase)
             report.append({"via": name, "query": phrase, "http": fetched.get("status"), "urls": len(urls)})
             print(json.dumps(report[-1], ensure_ascii=False), flush=True)
@@ -240,7 +246,17 @@ def _publish_posts(rows):
 
 def run():
     """Primary path = variant B (EU deep search). Legacy A lives in backup/search-variant-a/."""
+    from scout.role_filter import role_id
+    if role_id() == "delivery_program":
+        from scout.full_search import run as full_run
+        return full_run()
+
     from scout import run_control
+    from scout.v2_page import load_v2_payload, write_v2
+
+    # A clean checkout has no persisted page for merge()/ATS deduplication.
+    if not (OUT / "v2.html").exists():
+        write_v2(OUT / "v2.html", load_v2_payload(OUT))
 
     client = HttpClient(timeout=20, per_host=1)
     role = load_role()
@@ -266,6 +282,7 @@ def run():
     FRESH.write_text(json.dumps({"jobs": jobs, "variant": "B"}, ensure_ascii=False), encoding="utf-8")
     added_jobs = merge()
     run_control.publish_progress(channel="posts", done=0, label="Посты")
+    client.progress_channel = "posts"
     posts = search_b.load_cursor_posts()
     post_report = [{"via": "cursor-vld-klv", "posts": len(posts)}]
     if not posts:
@@ -277,6 +294,7 @@ def run():
 
     workplace = backfill_workplaces()
     run_control.publish_progress(channel="ats", done=0, total=450, label="Проверка ссылок")
+    client.progress_channel = "ats"
     stale = purge_inactive(limit=450, include_linkedin=True, client=client)
     checked = int(stale.get("checked") or 0)
     run_control.publish_progress(channel="ats", done=checked, total=450, label=f"Проверка ссылок · {checked}/450")

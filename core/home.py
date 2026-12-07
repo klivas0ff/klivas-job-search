@@ -25,4 +25,4 @@ def is_sandbox() -> bool:
 def live_roles_allowed() -> set[str]:
     if is_sandbox():
         return set()
-    return {"qa", "qa_automation"}
+    return {"qa", "qa_automation", "delivery_program"}

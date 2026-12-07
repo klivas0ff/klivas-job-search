@@ -12,6 +12,7 @@ import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import date
+from urllib.parse import urlencode
 
 from claude_scout.channels.ats import html_to_text
 from claude_scout.policy.role import ACTIVE as ROLE
@@ -156,7 +157,8 @@ def jobtech(client: HttpClient) -> Feed:
     results, complete = [], True
     for q in ROLE.query("jobtech", ("QA", "tester", "testare", "testledare")):
         for offset in range(0, 1000, 100):
-            data, err = _json(client, f"https://jobsearch.api.jobtechdev.se/search?q={q}&limit=100&offset={offset}")
+            query = urlencode({"q": q, "limit": 100, "offset": offset})
+            data, err = _json(client, f"https://jobsearch.api.jobtechdev.se/search?{query}")
             hits = (data or {}).get("hits", [])
             out = []
             for j in hits:

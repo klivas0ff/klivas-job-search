@@ -7,6 +7,11 @@ from scout.http_client import HttpClient
 
 
 def collect(ctx: ChannelContext) -> ChannelResult:
+    from scout.role_filter import is_qa_mode
+    if not is_qa_mode():
+        from scout.pm_ats import collect as collect_pm
+        return collect_pm()
+
     from scout.v3_ats import collect_filtered
 
     client = ctx.client or HttpClient(timeout=8, per_host=4)

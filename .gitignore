@@ -27,3 +27,6 @@ profile/candidate.json
 ats_search/state/
 ats_search/runs/
 ats_search/progress.json
+ats_search/progress*.json
+LOCAL-START.txt
+profile/*.bak

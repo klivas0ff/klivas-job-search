@@ -1,0 +1,105 @@
+{
+  "role_id": "delivery_program",
+  "is_qa": false,
+  "display_name": "Delivery Manager / Program Manager",
+  "title_keep": "\\b(?:delivery\\s+(?:project\\s+|program\\s+)?manager|program(?:me)?\\s+manager|delivery\\s+lead|head\\s+of\\s+delivery|delivery\\s+director|director\\s+of\\s+delivery|program(?:me)?\\s+director|(?:director|head)\\s+of\\s+program(?:me)?\\s+management|technical\\s+program\\s+manager)\\b|(?:руководитель|менеджер)\\s+программ|менеджер\\s+по\\s+доставке|kierownik\\s+programu|programmdirektor",
+  "title_drop": "product marketing|product (?:analyst|designer|specialist|support|engineer|data)|marketing manager|brand manager|account manager|customer success|community manager|office manager|property manager|facilit(?:y|ies) manager|construction|civil|site manager|real estate|estate manager|qa manager|test manager|quality (?:assurance )?manager|engineering manager|software engineer|developer|recruit\\w*|talent acquisition|(?<![a-z])sales(?![a-z])|business development|hr manager|people (?:partner|manager)|logistics|supply chain|production manager|plant manager|store manager|restaurant|hotel|event manager|content manager|social media|clinical|pharma|mechanical|electrical|warehouse|fleet|maintenance|intern(?:ship)?(?![a-z])|trainee|product manager|product owner",
+  "slug_bits": "(?:delivery-manager|program-manager|programme-manager|delivery-lead|head-of-delivery|program-director|technical-program-manager)",
+  "queries": {
+    "djinni": [
+      "Delivery+Manager",
+      "Program+Manager",
+      "Technical+Program+Manager"
+    ],
+    "remotive_category": "project-management",
+    "jobicy": [
+      "delivery%20manager",
+      "program%20manager",
+      "technical%20program%20manager"
+    ],
+    "jobtech": [
+      "delivery manager",
+      "program manager",
+      "programme manager"
+    ],
+    "cypruswork": "Delivery%20Manager",
+    "workday": [
+      "delivery manager",
+      "program manager",
+      "programme manager",
+      "technical program manager"
+    ]
+  },
+  "senior_plus": "(?<![a-z])(?:senior|sr\\.?|lead|principal|staff|head|director|vp|vice president|group|chief|cpo|expert|executive)(?![a-z])|старш\\w*|ведущ\\w*|керівник|руководитель|директор",
+  "reject_junior": true,
+  "reject_middle": false,
+  "include_phrases": [
+    "delivery manager",
+    "engineering delivery manager",
+    "technical delivery manager",
+    "software delivery manager",
+    "it delivery manager",
+    "service delivery manager",
+    "program manager",
+    "programme manager",
+    "technical program manager",
+    "engineering program manager",
+    "ai program manager",
+    "ai delivery manager",
+    "delivery lead",
+    "head of delivery",
+    "delivery director",
+    "director of delivery",
+    "program director",
+    "director of program management",
+    "head of program management"
+  ],
+  "include_tokens": [],
+  "exclude_phrases": [],
+  "stubs": [],
+  "keywords_seed": [
+    "Delivery Manager",
+    "Engineering Delivery Manager",
+    "Technical Delivery Manager",
+    "Software Delivery Manager",
+    "IT Delivery Manager",
+    "Service Delivery Manager",
+    "Program Manager",
+    "Programme Manager",
+    "Technical Program Manager",
+    "Engineering Program Manager",
+    "AI Program Manager",
+    "AI Delivery Manager"
+  ],
+  "search_queries": [
+    "Delivery Manager",
+    "Program Manager",
+    "Technical Program Manager",
+    "Engineering Delivery Manager",
+    "Programme Manager",
+    "AI Program Manager"
+  ],
+  "skill_hints": [
+    "SAP",
+    "SAP Signavio",
+    "AI transformation",
+    "AI adoption",
+    "program delivery",
+    "engineering delivery",
+    "stakeholder management",
+    "RAID",
+    "budgeting",
+    "forecasting",
+    "Agile",
+    "Scrum",
+    "SAFe",
+    "Java",
+    "Spring",
+    "REST APIs",
+    "GCP",
+    "Kubernetes",
+    "CI/CD",
+    "MCP",
+    "agentic AI"
+  ]
+}

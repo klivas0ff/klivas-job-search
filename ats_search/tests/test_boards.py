@@ -1,5 +1,7 @@
 import json
 import unittest
+from unittest import mock
+from urllib.parse import parse_qs, urlsplit
 
 from claude_scout.channels import boards
 from claude_scout.core.contracts import Document
@@ -9,6 +11,25 @@ from claude_scout.policy.geo import countries_in
 
 
 class Boards(unittest.TestCase):
+    def test_jobtech_encodes_role_queries(self):
+        client = mock.Mock()
+        client.get.side_effect = lambda url, **kw: Response(url, 200, '{"hits": []}')
+        with mock.patch.object(boards.ROLE, 'query', return_value=['delivery manager', 'program manager']):
+            boards.jobtech(client)
+        urls = [call.args[0] for call in client.get.call_args_list]
+        self.assertTrue(all(' ' not in url for url in urls))
+        self.assertEqual([parse_qs(urlsplit(url).query)['q'][0] for url in urls], ['delivery manager', 'program manager'])
+
+    def test_broken_adapter_does_not_stop_later_sources(self):
+        from claude_scout.runner.run_boards import run
+        def broken(client):
+            raise ValueError('malformed response')
+        next_source = mock.Mock(return_value=boards.Feed('next', [], True, 1, []))
+        store = mock.Mock()
+        run(store, mock.Mock(), [broken, next_source], 'test', pause=0, log=mock.Mock())
+        next_source.assert_called_once()
+        self.assertEqual(store.record_task.call_count, 2)
+
     def test_cyrillic_places(self):
         self.assertEqual(countries_in("Львів, віддалено"), ["Ukraine"])
         self.assertEqual(countries_in("Варшава (Польща)"), ["Poland"])

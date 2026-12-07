@@ -80,7 +80,7 @@ def search(client, role, place, word, remote=False, start=0, workplace=None):
         if outside_region(item.get("url"), card):
             continue
         built = _job(item.get("name"), item.get("url"), item.get("disambiguatingDescription") or "", card, "LinkedIn", role)
-        if built and built["kind"] == "qa":
+        if built and built["kind"] in ("qa", "pm"):
             built["workplace"] = workplace_of(card)
             country = country_in(card) or ("" if place == "Remote" else place)
             built["geo"] = "Remote" if built["workplace"] == "remote" and not country else country

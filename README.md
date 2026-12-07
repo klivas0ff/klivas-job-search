@@ -73,6 +73,9 @@ cd ats_search && python3 -I -c "import sys;sys.path.insert(0,'.');import unittes
 ```
 
 ## Смена роли (не QA)
+Для **Delivery Manager / Program Manager** есть отдельный профиль и полный обход с промежуточными результатами:
+[`docs/DELIVERY-PROGRAM-GUIDE.md`](docs/DELIVERY-PROGRAM-GUIDE.md).
+
 По умолчанию фильтры и запросы заточены под QA. Чтобы искать **Product / Project Manager**:
 - инструкция: [`docs/PM-ROLE-FORK-GUIDE.md`](docs/PM-ROLE-FORK-GUIDE.md) ← начать отсюда;
 - в `ats_search` роль переключается одной переменной: `SCOUT_ROLE=pm` (пакеты в `ats_search/roles/`, шаблон своей роли `_template.json`);

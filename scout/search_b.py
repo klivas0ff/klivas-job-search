@@ -74,10 +74,16 @@ def _clean_title(title: str) -> str:
 
 
 def collect_boards(client, role):
+    from scout.role_filter import is_qa_mode
+
     rows, report = [], []
     feed_rows, feed_report = _feeds(client, role)
     rows.extend(feed_rows)
     report.extend(feed_report)
+    if not is_qa_mode():
+        # The legacy catalog and extra collectors point at QA-only categories.
+        # PM feeds and the role-aware LinkedIn/ATS channels have their own queries.
+        return rows, report
     for name, reader in (
         ("djinni", lambda: djinni_qa(client, role, pages=1)),
         ("dou", lambda: dou_qa(client, role, extra_pages=1)),
@@ -136,6 +142,8 @@ def collect_linkedin(client, role, places=None, words=None):
     # words default follows active role pack (QA or PM)
     rows, report = [], []
     consecutive_429 = 0
+    throttled = 0
+    started = time.monotonic()
     places = tuple(places) if places else LI_EU
     words = tuple(words) if words else _li_words()
     ordered = [p for p in LI_PRIORITY if p in places] + [p for p in places if p not in LI_PRIORITY]
@@ -149,6 +157,10 @@ def collect_linkedin(client, role, places=None, words=None):
             stop_place = False
             for remote, workplace in modes:
                 for start in starts:
+                    # Guest search must not hold up every other source for hours.
+                    if time.monotonic() - started > 120:
+                        report.append({"stop_reason": "time_budget", "seconds": 120})
+                        return rows, report
                     found, status = li_search(
                         client, role, place, word, remote=remote, start=start, workplace=workplace,
                     )
@@ -169,8 +181,12 @@ def collect_linkedin(client, role, places=None, words=None):
                             packed["needs_deep"] = True
                             rows.append(packed)
                     if status in (429, 999):
+                        throttled += 1
+                        if throttled >= 2:
+                            report.append({"stop_reason": "rate_limited", "http": status})
+                            return rows, report
                         consecutive_429 += 1
-                        wait = min(60, 15 + consecutive_429 * 8)
+                        wait = 5
                         time.sleep(wait)
                         stop_place = True
                         break
@@ -192,10 +208,10 @@ def deep_enrich(client, jobs, limit=120):
         need = item.pop("needs_deep", False) or (item.get("workplace") in ("", None, "unknown"))
         html = item.get("blurb") or ""
         if need and item.get("url") and checked < limit:
+            checked += 1
             page = client.get(item["url"], limit=280_000, timeout=12)
             if page.get("status") == 200:
                 html = page.get("body") or html
-                checked += 1
                 for dest in extract_apply_destinations(html):
                     destinations.append({"from": item.get("url"), "to": dest, "title": item.get("title")})
             time.sleep(0.2)
@@ -252,17 +268,24 @@ def collect_jobs(client=None, role=None, deep_limit=120, include_ats=True):
     home = ROOT / "out" / "ab" / "live-home"
     home.mkdir(parents=True, exist_ok=True)
     ctx = ChannelContext(home=home, role=role, client=client)
+    client.progress_channel = "aggregators"
     b_res = ch_boards.collect(ctx)
+    client.progress_channel = "linkedin"
     li_res = ch_linkedin.collect(ctx)
     boards = b_res.jobs + b_res.unknown
     li = li_res.jobs + li_res.unknown
     br, lr = b_res.report, li_res.report
     ats_rows = []
     if include_ats:
+        client.progress_channel = "ats"
         a_res = ch_ats.collect(ctx)
         ats_rows = a_res.jobs + a_res.unknown
     jobs = boards + li + ats_rows
-    jobs, destinations, deep_checked = deep_enrich(client, jobs, limit=deep_limit)
+    from scout.role_filter import is_qa_mode
+    client.progress_channel = "linkedin"
+    from scout.run_control import publish_progress
+    publish_progress(channel="linkedin", done=0, label="Проверка найденных вакансий")
+    jobs, destinations, deep_checked = deep_enrich(client, jobs, limit=deep_limit if is_qa_mode() else min(deep_limit, 8))
     kept, report_drop = [], 0
     seen = set()
     for row in jobs:
